@@ -2627,7 +2627,7 @@ progress[data-nivel="baixo"]::-moz-progress-bar {
 /* Botão "▲ Topo" criado pelo JS (ui.js). Fixo no canto inferior direito. */
 .botao-topo {
   position: fixed;
-  right: 1rem;
+  left: 1rem;
   bottom: 1rem;
   z-index: 50;
   font-family: var(--fonte-pixel);
@@ -3164,4 +3164,488 @@ progress[data-nivel="baixo"]::-moz-progress-bar {
   .movimento-modal-metricas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ==========================================================================
+   PLAYER DE MÚSICA
+   Botão flutuante (pokébola) + painel. O HTML é criado pelo js/player.js.
+   Tudo é prefixado com .player-musica ou .pm- para não vazar para o resto
+   do site (o button global tem triângulo de hover, caixa alta e padding).
+   ========================================================================== */
+
+.pm-sprite img,
+.pm-faixa img {
+  image-rendering: auto;
+}
+
+
+.player-musica {
+  position: fixed;
+  right: var(--espaco-md);
+  bottom: var(--espaco-md);
+  z-index: 1100; /* acima do header sticky (1000) */
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-sm);
+}
+
+/* Reset dos botões do player: tira o triângulo de hover do button global */
+.player-musica button::before {
+  display: none;
+}
+
+/* ---------- Botão flutuante (pokébola) ---------- */
+.player-musica .pm-fab {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 3px solid var(--moldura-tinta);
+  border-radius: 50%;
+  background: linear-gradient(180deg,
+    var(--fire) 0 calc(50% - 3px),
+    var(--moldura-tinta) calc(50% - 3px) calc(50% + 3px),
+    #e9edff calc(50% + 3px) 100%);
+  box-shadow:
+    0 0 0 2px var(--moldura-luz),
+    0 0 0 5px var(--moldura-tinta),
+    4px 6px 0 5px rgba(0, 0, 0, .35);
+}
+
+.player-musica .pm-fab:hover:not(:disabled) {
+  border-color: var(--moldura-tinta);
+  filter: brightness(1.12);
+}
+
+.player-musica .pm-fab:active:not(:disabled) {
+  background: linear-gradient(180deg,
+    var(--fire) 0 calc(50% - 3px),
+    var(--moldura-tinta) calc(50% - 3px) calc(50% + 3px),
+    #e9edff calc(50% + 3px) 100%);
+  transform: translateY(2px);
+}
+
+.pm-fab-centro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--moldura-tinta);
+  border-radius: 50%;
+  background: #e9edff;
+  color: var(--texto-tinta);
+}
+
+.pm-fab-nota .pm-icone {
+  width: 14px;
+  height: 14px;
+}
+
+/* equalizador: aparece no lugar da nota enquanto toca */
+.pm-fab-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.pm-fab-eq i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  background: var(--texto-tinta);
+  animation: pm-eq .6s steps(4) infinite alternate;
+}
+
+.pm-fab-eq i:nth-child(2) { animation-delay: -.2s; animation-duration: .45s; }
+.pm-fab-eq i:nth-child(3) { animation-delay: -.4s; animation-duration: .7s; }
+
+.player-musica.tocando .pm-fab-nota { display: none; }
+.player-musica.tocando .pm-fab-eq   { display: flex; }
+
+/* anel pisca na cor de favorito enquanto toca */
+.player-musica.tocando .pm-fab {
+  animation: pm-anel 1s steps(2) infinite;
+}
+
+@keyframes pm-eq {
+  from { height: 3px; }
+  to   { height: 12px; }
+}
+
+@keyframes pm-anel {
+  0%   { box-shadow: 0 0 0 2px var(--moldura-luz), 0 0 0 5px var(--moldura-tinta), 4px 6px 0 5px rgba(0, 0, 0, .35); }
+  100% { box-shadow: 0 0 0 2px var(--favorito),    0 0 0 5px var(--moldura-tinta), 4px 6px 0 5px rgba(0, 0, 0, .35); }
+}
+
+/* ---------- Painel ---------- */
+.pm-painel {
+  width: min(330px, calc(100vw - 2 * var(--espaco-md)));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-sm);
+  padding: var(--espaco-sm);
+
+  background: var(--painel);
+  border: 3px solid var(--moldura-luz);
+  border-radius: var(--r);
+  box-shadow:
+    inset 0 0 0 2px var(--moldura-tinta),
+    0 0 0 3px var(--moldura-tinta),
+    4px 6px 0 3px rgba(0, 0, 0, .35);
+
+  animation: pm-abrir .18s steps(3, end);
+}
+
+@keyframes pm-abrir {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.pm-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-sm);
+}
+
+.pm-titulo {
+  margin: 0;
+  font-size: .65rem;
+}
+
+/* ---------- Faixa atual (a "telinha") ---------- */
+.pm-agora {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-sm);
+  padding: var(--espaco-xs) var(--espaco-sm);
+  background: var(--tela);
+  border: 2px solid var(--moldura-tinta);
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 2px var(--moldura-luz-2);
+}
+
+.pm-sprite {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+}
+
+/* sem faixa escolhida ainda: não reserva o espaço do sprite */
+.pm-sprite:has(img[hidden]) {
+  display: none;
+}
+
+.pm-sprite img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.pm-texto {
+  min-width: 0;
+}
+
+.pm-nome {
+  font-family: var(--fonte-pixel);
+  font-size: .7rem;
+  line-height: 1.4;
+  color: var(--favorito-claro);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-sub {
+  font-size: .95rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Tempo ---------- */
+.pm-tempo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espaco-xs);
+}
+
+.pm-hora {
+  min-width: 3.4ch;
+  font-family: var(--fonte-pixel);
+  font-size: .5rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* ---------- Barras (tempo e volume) ----------
+   O JS escreve --p (0% a 100%) em cada barra; o degradê pinta a parte cheia. */
+.pm-range {
+  --cor-cheia: var(--barra-alta);
+
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pm-range-volume {
+  --cor-cheia: var(--fire-claro);
+}
+
+.pm-range:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.pm-range::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 10px;
+  border: 2px solid var(--moldura-tinta);
+  background: linear-gradient(to right,
+    var(--cor-cheia) var(--p, 0%),
+    var(--tela) var(--p, 0%));
+}
+
+.pm-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 20px;
+  margin-top: -5px; /* centraliza o thumb de 20px no trilho de 10px */
+  border: 2px solid var(--moldura-tinta);
+  background: var(--realce);
+}
+
+.pm-range::-moz-range-track {
+  box-sizing: border-box;
+  height: 10px;
+  border: 2px solid var(--moldura-tinta);
+  background: var(--tela);
+}
+
+.pm-range::-moz-range-progress {
+  height: 6px;
+  background: var(--cor-cheia);
+}
+
+.pm-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 12px;
+  height: 20px;
+  border: 2px solid var(--moldura-tinta);
+  border-radius: 0;
+  background: var(--realce);
+}
+
+.pm-range:focus-visible {
+  outline: 3px solid var(--realce);
+  outline-offset: 2px;
+}
+
+/* ---------- Botões ---------- */
+.player-musica .pm-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: .6rem;
+}
+
+.player-musica .pm-btn-pequeno {
+  width: 34px;
+  height: 34px;
+}
+
+.player-musica .pm-btn-play {
+  width: 60px;
+  height: 46px;
+  background: var(--fire);
+}
+
+.player-musica .pm-btn-texto {
+  width: auto;
+  height: auto;
+  padding: .5rem .75rem;
+  margin-top: var(--espaco-xs);
+}
+
+.pm-btn .pm-icone {
+  width: 20px;
+  height: 20px;
+}
+
+.pm-btn-play .pm-icone {
+  width: 26px;
+  height: 26px;
+}
+
+.player-musica .pm-btn-pequeno .pm-icone {
+  width: 18px;
+  height: 18px;
+}
+
+/* ligado = repetir ativo ou som no mudo */
+.player-musica .pm-btn.ligado {
+  background: var(--fire);
+  border-color: var(--favorito);
+}
+
+.player-musica .pm-btn:hover:not(:disabled) {
+  border-color: var(--realce);
+}
+
+.player-musica .pm-btn:active:not(:disabled) {
+  background: var(--realce);
+  color: var(--texto-tinta);
+}
+
+.pm-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-xs);
+}
+
+.pm-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-xs);
+}
+
+.pm-volume .pm-range {
+  flex: 1;
+}
+
+/* ---------- Aviso (carregando / erro) ---------- */
+.pm-aviso {
+  padding: var(--espaco-xs) var(--espaco-sm);
+  font-size: .95rem;
+  text-align: center;
+  color: var(--texto-suave);
+  border: 2px dashed var(--moldura-luz-2);
+  border-radius: var(--r-sm);
+}
+
+/* ---------- Lista de faixas ---------- */
+.pm-lista {
+  list-style: none;
+  max-height: 185px;
+  overflow-y: auto;
+  background: var(--tela);
+  border: 2px solid var(--moldura-tinta);
+  border-radius: var(--r-sm);
+}
+
+.pm-lista li + li {
+  border-top: 2px solid var(--painel);
+}
+
+.player-musica .pm-faixa {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--espaco-xs);
+  padding: .2rem var(--espaco-xs);
+
+  font-family: var(--fonte-texto);
+  font-size: 1.05rem;
+  text-transform: none;
+  text-align: left;
+
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pm-faixa img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.pm-faixa-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* setinha pixelada da faixa atual */
+.pm-faixa-marca {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent transparent;
+}
+
+.player-musica .pm-faixa:hover:not(:disabled) {
+  background: var(--painel);
+}
+
+.player-musica .pm-faixa:active:not(:disabled) {
+  background: var(--painel-alto);
+  color: var(--texto);
+}
+
+.player-musica .pm-faixa.ativa {
+  background: var(--painel-alto);
+  color: var(--favorito-claro);
+}
+
+.pm-faixa.ativa .pm-faixa-marca {
+  border-left-color: var(--favorito-claro);
+}
+
+.player-musica.tocando .pm-faixa.ativa .pm-faixa-marca {
+  animation: pm-piscar .6s steps(2) infinite;
+}
+
+@keyframes pm-piscar {
+  to { opacity: 0; }
+}
+
+/* ---------- Espaço no fim da página ----------
+   Deixa uma faixa livre embaixo do rodapé para o botão flutuante
+   não ficar por cima do texto quando a página chega ao fim. */
+body:has(.player-musica) .site-footer {
+  padding-bottom: 84px;
+}
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 480px) {
+  .player-musica {
+    right: var(--espaco-sm);
+    bottom: var(--espaco-sm);
+  }
+
+  .pm-painel {
+    width: calc(100vw - 2 * var(--espaco-sm));
+  }
+}
+
+/* respeita quem desliga animações no sistema */
+@media (prefers-reduced-motion: reduce) {
+  .pm-painel,
+  .player-musica.tocando .pm-fab,
+  .pm-fab-eq i,
+  .player-musica.tocando .pm-faixa.ativa .pm-faixa-marca {
+    animation: none;
+  }
+
+  .pm-fab-eq i { height: 8px; }
 }
