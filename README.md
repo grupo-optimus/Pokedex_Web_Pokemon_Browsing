@@ -24,12 +24,34 @@ Depois abra `http://localhost:8000`.
 
 Requer internet (RNF006), exceto a tela de favoritos, que funciona offline.
 
+### Publicação
+
+O site publicado fica em <https://grupo-optimus.github.io/Pokedex_Web_Pokemon_Browsing/>. A cada
+push no `main`, o Action [publicar.yml](.github/workflows/publicar.yml) publica o projeto no
+GitHub Pages.
+
+O GitHub Pages manda o navegador guardar cada arquivo por 10 minutos. Logo depois de uma
+publicação, uma página nova podia rodar com um script antigo guardado e quebrar, com erros como
+`tiposDoPokemon is not defined`. Por isso, antes de publicar, o Action põe a versão (o começo do
+código do commit) no endereço de cada script e CSS: `js/ui.js` vira `js/ui.js?v=1a2b3c4d`. Assim
+o navegador não usa um script antigo que guardou. Nos arquivos do repositório, nada muda.
+
+- As páginas ficam na raiz do projeto, com os endereços em aspas duplas e sem espaço perto do
+  `=`: `src="js/arquivo.js"` e `href="css/arquivo.css"`. Com aspas simples, sem aspas ou com
+  espaço, o Action para com erro e não publica. Em cada PR ele faz a mesma conferência.
+- Quem abriu o site pouco antes ainda pode ver a página antiga por uns 10 minutos. Se algo
+  quebrar nesse tempo, recarregue a página (F5). Se continuar, use Ctrl+F5 ou espere alguns
+  minutos.
+- No GitHub, em *Settings → Pages*, a fonte (*Source*) precisa ser **GitHub Actions**.
+
 ---
 
 ## 2. Estrutura dos arquivos
 
 ```
 .
+├── .github/workflows/
+│   └── publicar.yml        Action que publica o site no GitHub Pages
 ├── index.html              Tela 1 — lista + busca
 ├── detalhes.html           Tela 2 — detalhes de um Pokémon
 ├── favoritos.html          Tela 3 — favoritos salvos
