@@ -312,8 +312,10 @@ de antes dos três idiomas lê o `tipos` dos favoritos salvos e quebraria sem el
 
 O site funciona em três idiomas: **português do Brasil** (padrão), **inglês** e **espanhol**.
 O visitante escolhe num seletor no topo de todas as páginas (dentro do menu lateral em tela
-estreita). A escolha fica no `localStorage`, na chave `optimusdex:idioma`, e vale para todas as
-páginas e para as próximas visitas. Trocar o idioma salva a escolha e recarrega a página: o
+estreita), com a bandeira do Brasil, dos Estados Unidos ou da Espanha, desenhada em pixel no CSS.
+De 801 a 949 px de largura, o botão mostra só a bandeira. A escolha fica no `localStorage`, na
+chave `optimusdex:idioma`, e vale para todas as páginas e para as próximas visitas. Trocar o idioma
+salva a escolha e recarrega a página: o
 estado da lista (busca, filtros aplicados, página) mora na URL e não se perde; o que está só na
 tela se perde (seção 11). A primeira visita abre sempre em português; valor salvo inválido também
 cai em português.
@@ -419,7 +421,14 @@ bloco em `TEXTOS`, `t()` quebra.
    e `ITENS` quando o nome em inglês formatado não servir (o dicionário pode ser parcial: chave
    sem entrada sai em inglês formatado). Se criar `ATRIBUTOS.fr` ou `ITENS.fr`, ponha neles
    **todas** as chaves do `pt-BR`.
-4. Em [testes/i18n.test.js](testes/i18n.test.js), `en` e `es` aparecem escritos à mão em vários
+4. Em [css/style.css](css/style.css), acrescente a bandeira junto das outras, com o mesmo código
+   usado em `IDIOMAS`. O jeito mais fácil é copiar a do `es`, trocar `:lang(es)` por `:lang(fr)` e
+   redesenhar. A bandeira é um SVG de 14×9 pontos: o primeiro `path` é a moldura escura, e os
+   outros pintam as cores por cima, em retângulos. `M1 3h12v3H1z` começa na coluna 1, linha 3, e
+   tem 12 pontos de largura e 3 de altura (o `H` repete a coluna do começo). A contagem começa em
+   0, e a moldura ocupa a borda: o desenho vai da coluna 1 à 12 e da linha 1 à 7. Nas cores, `%23`
+   fica no lugar do `#`. Sem a bandeira, ou com `#` nela, um teste falha.
+5. Em [testes/i18n.test.js](testes/i18n.test.js), `en` e `es` aparecem escritos à mão em vários
    lugares, mas só três trechos do arquivo precisam mudar. Sem os ajustes abaixo, o francês certo
    quebra um teste, e o francês com marcador errado ou chave a mais passa sem aviso:
    - na função `verificarTextos`, troque a linha
@@ -436,8 +445,9 @@ bloco em `TEXTOS`, `t()` quebra.
      tem `'fr'`. Com o francês acrescentado, `'fr'` passa a ser válido e o teste falha: troque-o
      por um código que o site não tenha, como `'xx'`. Se o seu idioma for outro, confira se o
      código dele está nessa lista.
-5. Rode `node testes/i18n.test.js`: todas as linhas `ok`. O teste não confere `TIPOS` nem
-   `HABILIDADES` do idioma novo; confira esses à mão.
+6. Rode `node testes/i18n.test.js`: todas as linhas `ok`. O teste não confere `TIPOS` nem
+   `HABILIDADES` do idioma novo, nem o desenho da bandeira: confira os dois primeiros à mão e a
+   bandeira no navegador.
 
 #### Testes
 
@@ -450,9 +460,10 @@ Confere, entre outras coisas: os três dicionários com as mesmas chaves e marca
 vazio; toda chave usada no HTML e em `t('…')` existe; o texto do HTML é o de `pt-BR`; nenhuma
 página tem texto fixo sem chave; em cada página, os scripts de idioma vêm no `<head>`, o
 `js/ui.js` depois deles e o controlador depois do `js/ui.js`; nenhum arquivo de `js/` tem texto
-com acento, menos `textos.js`, `i18n.js` e `traducoes.js`; peso e altura do Pikachu nos três
-idiomas. As páginas da raiz e os arquivos de `js/` são lidos do disco: página ou script novo entra
-nos testes sozinho. Cada linha `ok` é um teste; código de saída 0 quando todos passam.
+com acento, menos `textos.js`, `i18n.js` e `traducoes.js`; cada idioma tem a sua bandeira no CSS;
+peso e altura do Pikachu nos três idiomas. As páginas da raiz e os arquivos de `js/` são lidos do
+disco: página ou script novo entra nos testes sozinho. Cada linha `ok` é um teste; código de saída
+0 quando todos passam.
 
 ### Busca sem acento e sem maiúscula (RF002)
 
@@ -607,10 +618,16 @@ marca, e não o texto da mensagem, que muda com o idioma.
 - **Trocar de idioma recarrega a página:** a recarga mantém o que está no endereço, mas não o que
   está só na tela (a busca dos favoritos, filtros marcados e não aplicados, um golpe aberto e a
   vista Shiny).
-- **Setas do teclado no seletor de idioma:** no Chrome e no Edge para Windows e Linux, as setas
-  num seletor fechado trocam o idioma a cada toque e recarregam a página. Alt+seta para baixo abre
-  a lista e evita isso. Depois da recarga, o foco volta ao seletor (menos no menu lateral, que
+- **Setas do teclado no seletor de idioma:** no Chrome e no Edge, desde a versão 135, as setas
+  abrem a lista, e o idioma só muda quando a pessoa escolhe. Digitar uma letra com a lista fechada
+  ainda troca o idioma na hora. Nas versões mais antigas e no Firefox, no Windows e no Linux, as
+  setas num seletor fechado trocam o idioma a cada toque e recarregam a página; Alt+seta para baixo
+  abre a lista e evita isso. Depois da recarga, o foco volta ao seletor (menos no menu lateral, que
   volta fechado).
+- **Bandeiras na lista aberta:** só aparecem onde o navegador aceita `appearance: base-select`.
+  Pelos dados da MDN (novembro de 2026), são o Chrome e o Edge desde a versão 135, o Safari desde a
+  27 e outros navegadores baseados no Chromium, como o Opera e o Samsung Internet. No Firefox e nos
+  mais antigos, a bandeira aparece só no botão, e a lista é a do sistema, com texto.
 - **Unidades dos Estados Unidos só em inglês.** Espanhol usa quilogramas e metros, como o
   português.
 - **A fonte pixel desenha maiúscula acentuada como minúscula** nos textos em caixa alta (o botão

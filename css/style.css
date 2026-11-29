@@ -451,47 +451,130 @@ header nav select:active {
 }
 
 /* O <select> do idioma com a cara dos links: sem a aparencia nativa, a
-   seta volta desenhada em pixel, como os icones do menu. */
+   seta volta desenhada em pixel, como os icones do menu. A bandeira do
+   idioma fica a esquerda, desenhada do mesmo jeito. */
 header nav select {
   appearance: none;
   -webkit-appearance: none;
+  padding-left: calc(var(--bandeira-x) + 28px + .5rem);
   padding-right: 2.2rem;
   cursor: pointer;
+  --bandeira-x: .8rem;
   --seta-x: .8rem;
 }
 
+/* Uma bandeira por idioma, com 14x9 pontos e uma moldura escura, como a dos
+   botoes. O :lang() vale para o seletor e para cada opcao, que tem cada um o
+   seu lang. Emoji nao serve: no Windows o Chrome mostra so BR, US e ES. */
+header nav :is(select, option):lang(pt-BR) {
+  --bandeira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' shape-rendering='crispEdges'%3E%3Cpath fill='%230b1020' d='M0 0h14v9H0z'/%3E%3Cpath fill='%232fa35a' d='M1 1h12v7H1z'/%3E%3Cpath fill='%23ffdc3c' d='M6 1h2v7H6zM4 2h6v5H4zM2 3h10v3H2zM1 4h12v1H1z'/%3E%3Cpath fill='%232b52c8' d='M6 3h2v3H6zM5 4h4v1H5z'/%3E%3Cpath fill='%23f4f7ff' d='M6 4h2v1H6z'/%3E%3C/svg%3E");
+}
+
+/* Estados Unidos: o ingles do site usa as medidas de la. */
+header nav :is(select, option):lang(en) {
+  --bandeira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' shape-rendering='crispEdges'%3E%3Cpath fill='%230b1020' d='M0 0h14v9H0z'/%3E%3Cpath fill='%23d8343f' d='M1 1h12v7H1z'/%3E%3Cpath fill='%23f4f7ff' d='M1 2h12v1H1zM1 4h12v1H1zM1 6h12v1H1z'/%3E%3Cpath fill='%232f4fb0' d='M1 1h5v4H1z'/%3E%3Cpath fill='%23f4f7ff' d='M2 1h1v1H2zM4 1h1v1H4zM2 3h1v1H2zM4 3h1v1H4z'/%3E%3C/svg%3E");
+}
+
+header nav :is(select, option):lang(es) {
+  --bandeira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' shape-rendering='crispEdges'%3E%3Cpath fill='%230b1020' d='M0 0h14v9H0z'/%3E%3Cpath fill='%23d02f36' d='M1 1h12v7H1z'/%3E%3Cpath fill='%23ffc93c' d='M1 3h12v3H1z'/%3E%3Cpath fill='%239b2d20' d='M4 3h2v3H4z'/%3E%3C/svg%3E");
+}
+
 /* O :hover e o :active entram aqui porque o background deles apagaria a
-   seta. A distancia da seta a borda fica na variavel, para a faixa estreita
-   abaixo mudar so ela. */
+   bandeira e a seta. A distancia das duas ate a borda fica em variaveis,
+   para a faixa estreita abaixo mudar so elas. */
 header nav select,
 header nav select:hover,
 header nav select:active {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23eef2f9' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
+  background-image: var(--bandeira, none), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23eef2f9' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right var(--seta-x) center;
-  background-size: 10px 6px;
+  background-position: left var(--bandeira-x) center, right var(--seta-x) center;
+  background-size: 28px 18px, 10px 6px;
   image-rendering: pixelated;
 }
 
 /* Apertado, o fundo fica branco (--realce): a seta clara sumiria nele, entao
    ela fica escura como o texto (--texto-tinta). */
 header nav select:active {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%230b1020' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
+  background-image: var(--bandeira, none), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%230b1020' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
 }
 
-/* A lista aberta e desenhada pelo sistema: sem isto ela vem branca. */
+/* Onde a lista aberta e desenhada pelo sistema, sem isto ela vem branca. */
 header nav select option {
   background: var(--painel);
   color: var(--texto);
 }
 
+/* O Chrome e o Edge (desde a versao 135) e o Safari 27 deixam o site desenhar
+   a lista aberta: a bandeira entra tambem em cada opcao. No Chromium, as setas
+   passam a abrir a lista em vez de trocar o idioma a cada toque. Nos outros
+   navegadores fica a lista do sistema, so com texto. */
+@supports (appearance: base-select) {
+  header nav select,
+  header nav select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* A seta ja vem no background. */
+  header nav select::picker-icon {
+    display: none;
+  }
+
+  /* A lista alinha pela direita do seletor, que fica na ponta do cabecalho,
+     e guarda 6px dele tambem quando abre para cima. */
+  header nav select::picker(select) {
+    position-area: block-end span-inline-start;
+    margin-block: 6px;
+    padding: 4px;
+    background: var(--painel);
+    border: 3px solid var(--moldura-luz);
+    border-radius: var(--r-sm);
+    box-shadow:
+      inset 0 0 0 2px var(--moldura-tinta),
+      0 0 0 2px var(--moldura-tinta);
+  }
+
+  header nav select option {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: 0 .8rem;
+    background: none;
+  }
+
+  header nav select option::before {
+    content: '';
+    flex: none;
+    width: 28px;
+    height: 18px;
+    background: var(--bandeira, none) center / 28px 18px no-repeat;
+    image-rendering: pixelated;
+  }
+
+  header nav select option:hover,
+  header nav select option:focus-visible {
+    background: var(--painel-alto);
+  }
+
+  /* A lista corta o anel de foco por fora: ele vai para dentro. */
+  header nav select option:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* O visto do idioma atual fica na ponta direita. */
+  header nav select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+
 /* Logo acima de 800px a fileira do menu ainda divide a linha com a marca.
-   Nas paginas de tres links, com o seletor de idioma, ela nao cabia ate uns
-   903px (medido com barra de rolagem de 15px, no idioma mais largo, o pt-BR)
-   e descia para uma segunda linha, deixando o cabecalho preso com 146px.
-   Nesta faixa so o respiro encolhe; a fonte e o tamanho dos botoes ficam.
-   O limite de cima tem uns 6px de folga sobre o 903 medido. */
-@media (min-width: 801px) and (max-width: 909px) {
+   Nas paginas de tres links, com a bandeira e o nome do idioma, ela nao cabia
+   em algumas larguras ate 935px (medido com barra de rolagem de 15px, no
+   idioma mais largo, o pt-BR) e descia para uma segunda linha. Nesta faixa o
+   respiro encolhe e o seletor mostra so a bandeira; a fonte e a altura dos
+   botoes ficam. O limite de cima tem 14px de folga sobre o 935 medido. */
+@media (min-width: 801px) and (max-width: 949px) {
   header {
     gap: var(--espaco-xs);
   }
@@ -505,9 +588,28 @@ header nav select option {
     padding: 0 .375rem;
   }
 
-  header nav select {
-    padding-right: 1.4rem;
-    --seta-x: .375rem;
+  /* 62px: bandeira (28), seta (10), tres respiros (18) e bordas (6). Tudo em
+     px, para a seta nao encostar na bandeira com a fonte maior. O nome do
+     idioma fica transparente, e nao sem texto, para o leitor de tela
+     continuar lendo. O :active entra aqui porque a cor dele mostraria o nome. */
+  header nav select,
+  header nav select:active {
+    width: 62px;
+    overflow: hidden;
+    color: transparent;
+    --bandeira-x: 6px;
+    --seta-x: 6px;
+  }
+
+  /* No alto contraste o transparente vira cor de verdade, e o nome sairia
+     cortado por cima da bandeira: ali ele aparece inteiro. */
+  @media (forced-colors: active) {
+    header nav select,
+    header nav select:active {
+      width: auto;
+      padding-left: calc(var(--bandeira-x) + 28px + .5rem);
+      padding-right: 1.4rem;
+    }
   }
 }
 

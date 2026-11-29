@@ -532,6 +532,31 @@ teste('tipos: mesmas chaves em TIPOS e nos seletores do CSS', () => {
   ]);
 });
 
+teste('seletor: tem o próprio lang, que escolhe a bandeira do botão', () => {
+  const falso = { codigo: `
+    const criados = [];
+    document.getElementById = () => ({ querySelector() {}, insertBefore() {} });
+    document.createElement = nome => {
+      const criado = { nome, atributos: {}, setAttribute(chave, valor) { this.atributos[chave] = valor; }, addEventListener() {}, appendChild() {} };
+      criados.push(criado);
+      return criado;
+    };` };
+  for (const idioma of ['pt-BR', 'en', 'es']) {
+    const ctx = contexto(idioma, [falso, ...ARQUIVOS_I18N]);
+    ler(ctx, 'criarSeletorIdioma()');
+    assert.strictEqual(ler(ctx, "criados.find(criado => criado.nome === 'select').atributos.lang"), idioma);
+  }
+});
+
+teste('seletor: cada idioma tem a sua bandeira no CSS', () => {
+  const codigos = ler(contexto(null, ARQUIVOS_I18N), 'Object.keys(IDIOMAS)');
+  const css = lerArquivo('css/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Cor com # no lugar de %23 corta o SVG ali: por isso o endereco nao pode ter #.
+  const comBandeira = [...css.matchAll(/:lang\(([^)]+)\)\s*\{\s*--bandeira:\s*url\(\s*"[^"#\n]+"\s*\)/g)].map(([, codigo]) => codigo);
+  semProblemas(codigos.filter(codigo => !comBandeira.includes(codigo))
+    .map(codigo => `falta a regra :lang(${codigo}) { --bandeira: url("...") } no css/style.css, com %23 no lugar de #`));
+});
+
 teste('atributo, habilidade e item por idioma', () => {
   const pt = contexto('pt-BR', ARQUIVOS_DADOS), en = contexto('en', ARQUIVOS_DADOS), es = contexto('es', ARQUIVOS_DADOS);
   assert.strictEqual(ler(pt, "traduzirAtributo('special-attack')"), 'Ataque Especial');
