@@ -5,27 +5,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Detalhes do Pokémon</title>
+  <title data-i18n="detalhes.titulo">Detalhes do Pokémon</title>
 
   <link rel="icon" href="img/pokeicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Idioma antes de tudo: ajusta o lang e segura a tela ate a traducao entrar. -->
+  <script src="js/textos.js"></script>
+  <script src="js/i18n.js"></script>
 </head>
 <body>
 
   <header>
     <h1>
-      <a class="marca" href="index.html" title="Voltar ao início">
+      <a class="marca" href="index.html" title="Voltar ao início" data-i18n-title="menu.inicio">
         <img src="img/pokeicon.png" alt="" class="marca-icone">
         <span>Optimus<span>Dex</span></span>
       </a>
     </h1>
-    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu"></button>
+    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu" data-i18n-aria-label="menu.abrir"></button>
     <nav id="menu" popover>
       <a href="index.html" id="btn-voltar">&#9664; Pokédex</a>
-      <a href="favoritos.html">&#9733; Meus Favoritos</a>
+      <a href="favoritos.html" data-i18n="menu.favoritos">&#9733; Meus Favoritos</a>
       <a href="comparar.html" class="link-comparacao">Comparar (0/6)</a>
       <button type="button" class="menu-fundo" popovertarget="menu"
-              popovertargetaction="hide" aria-label="Fechar menu"></button>
+              popovertargetaction="hide" aria-label="Fechar menu" data-i18n-aria-label="menu.fechar"></button>
     </nav>
   </header>
 
@@ -33,16 +36,16 @@
 
   <main>
 
-    <h2 class="titulo-pagina">Detalhes do Pokémon</h2>
+    <h2 class="titulo-pagina" data-i18n="detalhes.titulo">Detalhes do Pokémon</h2>
 
     <!-- Esperando a resposta. -->
-    <p id="estado-carregando">Carregando…</p>
+    <p id="estado-carregando" data-i18n="detalhes.carregando">Carregando…</p>
 
     <!-- RF007 de novo. Numero errado tambem cai aqui. -->
     <section id="estado-erro" hidden>
-      <h2>Deu ruim</h2>
-      <p id="mensagem-erro">Não foi possível carregar este Pokémon.</p>
-      <button type="button" id="btn-tentar">Tentar novamente</button>
+      <h2 data-i18n="erro.titulo">Deu ruim</h2>
+      <p id="mensagem-erro" data-i18n="detalhes.erro">Não foi possível carregar este Pokémon.</p>
+      <button type="button" id="btn-tentar" data-i18n="erro.tentar">Tentar novamente</button>
     </section>
 
     <!-- ================= O POKEMON ================= -->
@@ -61,35 +64,35 @@
         </figure>
 
         <!-- Troca o desenho normal pelo shiny (a cor rara do Pokemon). -->
-        <button type="button" id="btn-shiny" aria-pressed="false">Ver shiny</button>
+        <button type="button" id="btn-shiny" aria-pressed="false" data-i18n="detalhes.shiny.ver">Ver shiny</button>
 
         <!-- Mesmo botao poe e tira (RF004). Texto muda sozinho. -->
-        <button type="button" id="btn-favorito" aria-pressed="false">☆ Adicionar aos favoritos</button>
-        <button type="button" id="btn-comparar" aria-pressed="false">+ Comparar Pokémon</button>
+        <button type="button" id="btn-favorito" aria-pressed="false" data-i18n="detalhes.favoritar">☆ Adicionar aos favoritos</button>
+        <button type="button" id="btn-comparar" aria-pressed="false" data-i18n="detalhes.comparar">+ Comparar Pokémon</button>
 
         <section id="secao-historia" class="historia-pokemon">
-          <h2>História</h2>
-          <p id="historia-carregando">Traduzindo história…</p>
-          <p id="historia-erro" hidden>Não foi possível carregar a história deste Pokémon.</p>
+          <h2 data-i18n="detalhes.historia.titulo">História</h2>
+          <p id="historia-carregando" data-i18n="detalhes.historia.carregando">Traduzindo história…</p>
+          <p id="historia-erro" hidden data-i18n="detalhes.historia.erro">Não foi possível carregar a história deste Pokémon.</p>
           <p id="poke-historia" hidden></p>
         </section>
 
         <!-- Movimentos que o Pokémon pode aprender, com detalhes sob demanda. -->
         <section id="secao-movimentos" class="card-movimentos" aria-labelledby="titulo-movimentos">
-          <h2 id="titulo-movimentos">Ataques e movimentos</h2>
-          <p class="movimentos-descricao">
+          <h2 id="titulo-movimentos" data-i18n="golpe.secao.titulo">Ataques e movimentos</h2>
+          <p class="movimentos-descricao" data-i18n="golpe.secao.descricao">
             Consulte os movimentos que este Pokémon aprende. O nível pode variar conforme a versão do jogo. Quando não há aprendizagem por nível, indicamos o método disponível, como MT, Tutor ou Ovo.
           </p>
 
-          <label class="movimentos-label" for="busca-movimentos">Buscar movimento</label>
-          <input id="busca-movimentos" type="search" placeholder="Digite o nome ou tipo…" autocomplete="off" disabled>
+          <label class="movimentos-label" for="busca-movimentos" data-i18n="golpe.busca.rotulo">Buscar movimento</label>
+          <input id="busca-movimentos" type="search" placeholder="Digite o nome ou tipo…" data-i18n-placeholder="golpe.busca.placeholder" autocomplete="off" disabled>
 
-          <p id="movimentos-estado" class="movimentos-estado" role="status" aria-live="polite">
+          <p id="movimentos-estado" class="movimentos-estado" role="status" aria-live="polite" data-i18n="golpe.lista.carregando">
             Carregando movimentos…
           </p>
           <ul id="lista-movimentos" class="lista-movimentos" hidden></ul>
-          <p id="movimentos-vazio" class="movimentos-vazio" hidden>Nenhum movimento corresponde à busca.</p>
-          <button type="button" id="btn-tentar-movimentos" hidden>Tentar carregar novamente</button>
+          <p id="movimentos-vazio" class="movimentos-vazio" hidden data-i18n="golpe.lista.sem-resultado">Nenhum movimento corresponde à busca.</p>
+          <button type="button" id="btn-tentar-movimentos" hidden data-i18n="golpe.lista.tentar">Tentar carregar novamente</button>
         </section>
 
       </div>
@@ -99,52 +102,52 @@
       <!-- A ficha do Pokemon. Vive na coluna da direita, ao lado do visor. -->
       <div class="ficha">
 
-        <!-- Tipo em portugues (RNF005). -->
+        <!-- Tipo no idioma da tela (RNF005). -->
         <section>
-          <h2>Tipos</h2>
+          <h2 data-i18n="detalhes.tipos">Tipos</h2>
           <ul id="poke-tipos"></ul>
         </section>
 
         <section>
-          <h2>Habilidades</h2>
+          <h2 data-i18n="detalhes.habilidades">Habilidades</h2>
           <ul id="poke-habilidades"></ul>
         </section>
 
         <section id="secao-peso-medio" class="card-peso-medio">
-          <h2>Peso médio</h2>
+          <h2 data-i18n="detalhes.peso">Peso médio</h2>
           <div class="peso-medio-conteudo">
             <strong id="poke-peso-medio" aria-live="polite">—</strong>
           </div>
         </section>
 
         <section id="secao-altura-media" class="card-altura-media">
-          <h2>Altura média</h2>
+          <h2 data-i18n="detalhes.altura">Altura média</h2>
           <div class="altura-media-conteudo">
             <strong id="poke-altura-media" aria-live="polite">—</strong>
           </div>
         </section>
 
         <section id="secao-super-efetivo" hidden>
-          <h2>Super efetivo contra</h2>
-          <p class="descricao-eficacia">Tipos de ataques deste Pokémon que podem causar dano super efetivo.</p>
+          <h2 data-i18n="detalhes.eficacia.super">Super efetivo contra</h2>
+          <p class="descricao-eficacia" data-i18n="detalhes.eficacia.super-descricao">Tipos de ataques deste Pokémon que podem causar dano super efetivo.</p>
           <ul id="poke-super-eficaz" class="tipos"></ul>
         </section>
 
         <section id="secao-vantagens" hidden>
-          <h2>Resistências</h2>
-          <p class="descricao-eficacia">Tipos de ataques que causam menos dano a este Pokémon.</p>
+          <h2 data-i18n="detalhes.eficacia.resistencias">Resistências</h2>
+          <p class="descricao-eficacia" data-i18n="detalhes.eficacia.resistencias-descricao">Tipos de ataques que causam menos dano a este Pokémon.</p>
           <ul id="poke-vantagens" class="tipos"></ul>
         </section>
 
         <section id="secao-fraquezas" hidden>
-          <h2>Fraquezas</h2>
-          <p class="descricao-eficacia">Tipos de ataques que causam mais dano a este Pokémon.</p>
+          <h2 data-i18n="detalhes.eficacia.fraquezas">Fraquezas</h2>
+          <p class="descricao-eficacia" data-i18n="detalhes.eficacia.fraquezas-descricao">Tipos de ataques que causam mais dano a este Pokémon.</p>
           <ul id="poke-fraquezas" class="tipos"></ul>
         </section>
 
         <section id="secao-imunidades" hidden>
-          <h2>Imunidades</h2>
-          <p class="descricao-eficacia">Tipos de ataques que não causam dano.</p>
+          <h2 data-i18n="detalhes.eficacia.imunidades">Imunidades</h2>
+          <p class="descricao-eficacia" data-i18n="detalhes.eficacia.imunidades-descricao">Tipos de ataques que não causam dano.</p>
           <ul id="poke-imunidades" class="tipos"></ul>
         </section>
 
@@ -153,10 +156,10 @@
         <!-- ================= LINHA EVOLUTIVA ================= -->
         <!-- Quem vira quem. Os cards nascem no JS. -->
         <section id="secao-evolucao">
-          <h2>Linha evolutiva</h2>
-          <p id="evolucao-carregando">Procurando a linha…</p>
-          <p id="evolucao-vazia" hidden>Este Pokémon não evolui.</p>
-          <p id="evolucao-erro" hidden>Não foi possível carregar a linha evolutiva.</p>
+          <h2 data-i18n="detalhes.evolucao.titulo">Linha evolutiva</h2>
+          <p id="evolucao-carregando" data-i18n="detalhes.evolucao.carregando">Procurando a linha…</p>
+          <p id="evolucao-vazia" hidden data-i18n="detalhes.evolucao.vazia">Este Pokémon não evolui.</p>
+          <p id="evolucao-erro" hidden data-i18n="detalhes.evolucao.erro">Não foi possível carregar a linha evolutiva.</p>
 
           <!-- Fileira de cima: a cadeia em ordem, so com as formas padrao. -->
           <ol id="linha-evolucao" hidden></ol>
@@ -164,7 +167,7 @@
           <!-- Fileira de baixo: Mega, Gigantamax, regionais e afins.
                So aparece quando a especie tem alguma. -->
           <div id="bloco-variacoes" hidden>
-            <h3 id="titulo-variacoes">Outras formas</h3>
+            <h3 id="titulo-variacoes" data-i18n="detalhes.evolucao.variacoes">Outras formas</h3>
             <ul id="lista-variacoes" aria-labelledby="titulo-variacoes"></ul>
           </div>
         </section>
@@ -173,13 +176,13 @@
 
         <!-- ================= SEIS ATRIBUTOS (RF003) ================= -->
         <section>
-          <h2>Atributos</h2>
+          <h2 data-i18n="detalhes.atributos.titulo">Atributos</h2>
           <table>
             <thead>
               <tr>
-                <th scope="col">Atributo</th>
-                <th scope="col">Valor</th>
-                <th scope="col">Barra</th>
+                <th scope="col" data-i18n="atributo.coluna">Atributo</th>
+                <th scope="col" data-i18n="detalhes.atributos.valor">Valor</th>
+                <th scope="col" data-i18n="detalhes.atributos.barra">Barra</th>
               </tr>
             </thead>
             <!-- As seis linhas nascem no JS. -->
@@ -187,7 +190,7 @@
           </table>
 
           <p class="atributos-total">
-            Total dos atributos: <strong id="poke-total-atributos">0</strong>
+            <span data-i18n="detalhes.atributos.total">Total dos atributos:</span> <strong id="poke-total-atributos">0</strong>
           </p>
         </section>
 
@@ -208,22 +211,22 @@
                 <span>Optimus<span>Dex</span></span>
             </div>
 
-            <p>
+            <p data-i18n="rodape.descricao">
                 Explore o universo Pokémon em uma Pokédex moderna,
                 simples e interativa.
             </p>
         </div>
 
         <div class="footer-section">
-            <h3>Projeto</h3>
-            <a href="sobre-projeto.html">Sobre o projeto</a>
+            <h3 data-i18n="rodape.projeto">Projeto</h3>
+            <a href="sobre-projeto.html" data-i18n="rodape.sobre">Sobre o projeto</a>
             <a href="index.html">Pokédex</a>
-            <a href="favoritos.html">Favoritos</a>
-            <a href="comparar.html">Comparar</a>
+            <a href="favoritos.html" data-i18n="rodape.favoritos">Favoritos</a>
+            <a href="comparar.html" data-i18n="rodape.comparar">Comparar</a>
         </div>
 
         <div class="footer-section">
-            <h3>Recursos</h3>
+            <h3 data-i18n="rodape.recursos">Recursos</h3>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">
                 PokéAPI
             </a>
@@ -234,8 +237,8 @@
 
         <div class="footer-section">
             <h3>Grupo Optimus</h3>
-            <p>Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
-            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer">
+            <p data-i18n="rodape.academico">Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
+            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="rodape.outros-projetos">
                 Conheça outros projetos
             </a>
         </div>
@@ -248,7 +251,7 @@
         </p>
 
         <p>
-            Dados fornecidos pela
+            <span data-i18n="rodape.dados">Dados fornecidos pela</span>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a>
         </p>
     </div>
@@ -269,32 +272,32 @@
     <section class="modal-movimento-conteudo" role="dialog" aria-modal="true" aria-labelledby="movimento-modal-titulo">
       <div class="modal-movimento-cabecalho">
         <div>
-          <p class="modal-movimento-sobretitulo">DETALHES DO MOVIMENTO</p>
-          <h2 id="movimento-modal-titulo">Movimento</h2>
+          <p class="modal-movimento-sobretitulo" data-i18n="golpe.modal.sobretitulo">DETALHES DO MOVIMENTO</p>
+          <h2 id="movimento-modal-titulo" data-i18n="golpe.modal.titulo">Movimento</h2>
         </div>
-        <button type="button" id="btn-fechar-movimento" class="modal-movimento-fechar" aria-label="Fechar detalhes">×</button>
+        <button type="button" id="btn-fechar-movimento" class="modal-movimento-fechar" aria-label="Fechar detalhes" data-i18n-aria-label="golpe.modal.fechar">×</button>
       </div>
 
-      <div id="movimento-modal-carregando" class="movimento-modal-carregando" hidden>Preparando descrição…</div>
+      <div id="movimento-modal-carregando" class="movimento-modal-carregando" hidden data-i18n="golpe.modal.preparando">Preparando descrição…</div>
 
       <div class="movimento-modal-dados">
         <div class="movimento-modal-metricas">
-          <div><span>Tipo</span><strong id="movimento-modal-tipo">—</strong></div>
-          <div><span>Poder</span><strong id="movimento-modal-poder">—</strong></div>
-          <div><span>Precisão</span><strong id="movimento-modal-precisao">—</strong></div>
+          <div><span data-i18n="golpe.modal.tipo">Tipo</span><strong id="movimento-modal-tipo">—</strong></div>
+          <div><span data-i18n="golpe.modal.poder">Poder</span><strong id="movimento-modal-poder">—</strong></div>
+          <div><span data-i18n="golpe.modal.precisao">Precisão</span><strong id="movimento-modal-precisao">—</strong></div>
           <div><span>PP</span><strong id="movimento-modal-pp">—</strong></div>
-          <div><span>Categoria</span><strong id="movimento-modal-categoria">—</strong></div>
-          <div><span>Aprendizagem</span><strong id="movimento-modal-aprendizagem">—</strong></div>
+          <div><span data-i18n="golpe.modal.categoria">Categoria</span><strong id="movimento-modal-categoria">—</strong></div>
+          <div><span data-i18n="golpe.modal.aprendizagem">Aprendizagem</span><strong id="movimento-modal-aprendizagem">—</strong></div>
         </div>
 
         <section class="movimento-modal-secao">
-          <h3>Efeito na batalha</h3>
-          <p id="movimento-modal-efeito">Informação não disponível.</p>
+          <h3 data-i18n="golpe.modal.efeito">Efeito na batalha</h3>
+          <p id="movimento-modal-efeito" data-i18n="golpe.modal.efeito-indisponivel">Informação não disponível.</p>
         </section>
 
         <section class="movimento-modal-secao">
-          <h3>Como o movimento acontece</h3>
-          <p id="movimento-modal-descricao">Descrição não disponível.</p>
+          <h3 data-i18n="golpe.modal.descricao">Como o movimento acontece</h3>
+          <p id="movimento-modal-descricao" data-i18n="golpe.modal.descricao-indisponivel">Descrição não disponível.</p>
         </section>
       </div>
     </section>

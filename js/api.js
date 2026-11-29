@@ -14,7 +14,7 @@ const TAMANHO_PAGINA = 20;
    Isso ajuda o RNF003 (resposta rapida) e nao sobrecarrega a API de pedidos. */
 const cacheDetalhes = new Map();
 const cacheEvolucao = new Map(); // Linha evolutiva ja montada, por especie
-const cacheHistoria = new Map(); // História em inglês da espécie
+const cacheHistoria = new Map(); // História da espécie, no idioma atual ou em inglês
 const cacheFormasEspeciais = new Map(); // Mega/Gigantamax por especie-base
 const cacheRelacoesTipo = new Map(); // Relacoes ofensivas/defensivas por tipo
 const cacheListaMovimentos = new Map(); // Lista enxuta de movimentos por Pokémon
@@ -24,7 +24,7 @@ let cacheIndice = null; // Lista com o nome de TODOS os Pokemon
 /* --------------------------------------------------------------------------
    A requisicao. Sai daqui, busca o JSON, volta.
    fetch = pedido HTTP. await = espera a resposta chegar.
-   Se der ruim, lanca um erro em portugues (o RF007 mostra essa mensagem).
+   Se der ruim, lanca um erro no idioma atual (o RF007 mostra essa mensagem).
    -------------------------------------------------------------------------- */
 async function pedirJSON(url) {
   let resposta;
@@ -33,15 +33,18 @@ async function pedirJSON(url) {
     resposta = await fetch(url);
   } catch (erro) {
     // Nem chegou a sair. Sem internet ou servidor mudo (RNF006).
-    throw new Error('Não foi possível falar com a PokéAPI. Verifique sua conexão com a internet.');
+    throw new Error(t('erro.rede'));
   }
 
   // Chegou resposta, mas pode ser resposta ruim. Olha o numero.
+  // O 404 leva uma marca: quem chama reconhece o caso sem comparar o texto.
   if (resposta.status === 404) {
-    throw new Error('Pokémon não encontrado.');
+    const erro = new Error(t('erro.nao-encontrado'));
+    erro.naoEncontrado = true;
+    throw erro;
   }
   if (!resposta.ok) {
-    throw new Error('A PokéAPI respondeu com erro ' + resposta.status + '. Tente novamente.');
+    throw new Error(t('erro.api', { status: resposta.status }));
   }
 
   // Texto JSON vira objeto JavaScript aqui.
@@ -89,14 +92,18 @@ function paraModelo(dadosBrutos) {
     imagem: escolherImagem(dadosBrutos.sprites, false),
     imagemShiny: escolherImagem(dadosBrutos.sprites, true),
 
-    // Guarda os nomes da API em ingles para calculos de efetividade; a tela
-    // recebe a versao em portugues no campo tipos.
-    tiposIngles: dadosBrutos.types.map(t => t.type.name),
-    tipos: dadosBrutos.types.map(t => traduzirTipo(t.type.name)),
+    // Guarda os nomes da API em ingles: e com eles que a tela desenha o tipo
+    // e faz os calculos de efetividade. O campo tipos leva o rotulo no idioma
+    // atual, mas nenhuma tela desta versao le o valor gravado aqui: o favorito
+    // antigo, sem tiposIngles, tem o seu proprio tipos. O campo fica porque o
+    // codigo de antes dos tres idiomas le pokemon.tipos de um favorito salvo
+    // e quebraria sem ele.
+    tiposIngles: dadosBrutos.types.map(tipo => tipo.type.name),
+    tipos: dadosBrutos.types.map(tipo => traduzirTipo(tipo.type.name)),
 
     habilidades: dadosBrutos.abilities.map(h => traduzirHabilidade(h.ability.name)),
 
-    // Os seis atributos-base do RF003, ja com nome em portugues.
+    // Os seis atributos-base do RF003, ja com nome no idioma atual.
     atributos: dadosBrutos.stats.map(a => ({
       nome: traduzirAtributo(a.stat.name),
       valor: a.base_stat
@@ -136,7 +143,7 @@ async function obterRelacoesTipo(tipoIngles) {
 }
 
 async function calcularVantagensEFraquezas(tiposIngles) {
-  const todosOsTipos = Object.keys(TIPOS_PT)
+  const todosOsTipos = Object.keys(TIPOS[IDIOMA_PADRAO])
     .filter(tipo => tipo !== 'unknown' && tipo !== 'stellar');
 
   const relacoesDefensivas = await Promise.all(
@@ -165,19 +172,19 @@ async function calcularVantagensEFraquezas(tiposIngles) {
     });
   });
 
+  // Devolve chaves de tipo: a tela traduz na hora de desenhar.
   return {
     vantagens: multiplicadores
       .filter(item => item.multiplicador > 0 && item.multiplicador < 1)
-      .map(item => traduzirTipo(item.tipo)),
+      .map(item => item.tipo),
     fraquezas: multiplicadores
       .filter(item => item.multiplicador > 1)
-      .map(item => traduzirTipo(item.tipo)),
+      .map(item => item.tipo),
     imunidades: multiplicadores
       .filter(item => item.multiplicador === 0)
-      .map(item => traduzirTipo(item.tipo)),
+      .map(item => item.tipo),
     superEficazContra: todosOsTipos
       .filter(tipo => tiposSuperEficazes.has(tipo))
-      .map(tipo => traduzirTipo(tipo))
   };
 }
 
@@ -188,8 +195,21 @@ async function obterVantagensEFraquezas(pokemon) {
 /* --------------------------------------------------------------------------
    HISTÓRIA / ENTRADA DA POKÉDEX
    Busca a espécie separadamente porque /pokemon/{id} não traz as entradas de
-   texto da Pokédex. A primeira entrada em inglês é guardada em cache.
+   texto da Pokédex. A entrada no idioma atual (sem ela, a em inglês) vai para
+   o cache junto com o idioma dela: quem mostra decide se precisa traduzir.
    -------------------------------------------------------------------------- */
+
+/* A PokeAPI repete os textos em varios idiomas e, para a mesma lingua, em
+   varias versoes de jogo. Fica a ultima (a mais recente) no idioma atual; sem
+   ela, a ultima em ingles; sem nenhuma, null. */
+function entradaNoIdioma(entradas) {
+  const lista = Array.isArray(entradas) ? entradas : [];
+  const ultimaEm = idiomas => lista
+    .filter(item => item.language && idiomas.includes(item.language.name))
+    .pop();
+  return ultimaEm(IDIOMAS[idiomaAtual].api) || ultimaEm(['en']) || null;
+}
+
 async function obterHistoriaPokemon(idOuNome) {
   let chave = normalizarTexto(idOuNome);
 
@@ -205,20 +225,20 @@ async function obterHistoriaPokemon(idOuNome) {
   const nomeEspecie = pokemon.nomeEspecie || chave;
   const dados = await pedirJSON(BASE_URL + '/pokemon-species/' + nomeEspecie);
 
-  const entradasIngles = (dados.flavor_text_entries || []).filter(function (entrada) {
-    return entrada.language && entrada.language.name === 'en';
-  });
+  // A mesma entrada pode aparecer em várias versões. Escolhe a mais recente.
+  const entrada = entradaNoIdioma(dados.flavor_text_entries);
 
-  if (entradasIngles.length === 0) {
-    throw new Error('Este Pokémon não possui história em inglês na PokéAPI.');
+  if (!entrada) {
+    throw new Error(t('erro.sem-historia'));
   }
 
-  // A mesma entrada pode aparecer em várias versões. Escolhe a mais recente.
-  const entrada = entradasIngles[entradasIngles.length - 1];
-  const historia = String(entrada.flavor_text || '')
-    .replace(/[\n\f\r]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const historia = {
+    texto: String(entrada.flavor_text || '')
+      .replace(/[\n\f\r]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+    idioma: entrada.language.name
+  };
 
   cacheHistoria.set(chave, historia);
   cacheHistoria.set(nomeEspecie, historia);
@@ -276,20 +296,12 @@ function limparTextoMovimento(texto) {
     .trim();
 }
 
+/* Os metodos conhecidos estao em golpe.metodo.* no js/textos.js. Metodo fora
+   da lista vira texto arrumado; sem metodo, "Desconhecido". */
 function traduzirMetodoAprendizagem(nome) {
-  const metodos = {
-    'level-up': 'Por nível',
-    machine: 'MT/MO',
-    tutor: 'Tutor',
-    egg: 'Ovo',
-    'stadium-surfing-pikachu': 'Evento',
-    'light-ball-egg': 'Ovo (item)',
-    'form-change': 'Mudança de forma',
-    'pokemon-evolve': 'Ao evoluir',
-    'specific-move': 'Movimento específico'
-  };
-
-  return metodos[nome] || arrumarTexto(nome || 'Desconhecido');
+  const chave = 'golpe.metodo.' + nome;
+  if (temTexto(chave)) return t(chave);
+  return nome ? arrumarTexto(nome) : t('golpe.desconhecido');
 }
 
 function detalheDeAprendizagemMaisRecente(detalhes) {
@@ -304,34 +316,19 @@ function detalheDeAprendizagemMaisRecente(detalhes) {
   return aprendizagemPorNivel || detalhes[detalhes.length - 1];
 }
 
+/* As classes de dano estao em golpe.categoria.* no js/textos.js. Classe fora
+   da lista vira texto arrumado; sem classe, "Desconhecida". */
 function traduzirCategoriaMovimento(nome) {
-  const categorias = {
-    physical: 'Físico',
-    special: 'Especial',
-    status: 'Status'
-  };
-  return categorias[nome] || arrumarTexto(nome || 'Desconhecida');
+  const chave = 'golpe.categoria.' + nome;
+  if (temTexto(chave)) return t(chave);
+  return nome ? arrumarTexto(nome) : t('golpe.categoria.desconhecida');
 }
 
 function paraModeloMovimento(dados, aprendizagem) {
-  const nomesPortugues = (dados.names || []).find(function (item) {
-    return item.language && item.language.name === 'pt';
-  });
-  const nomesIngles = (dados.names || []).find(function (item) {
-    return item.language && item.language.name === 'en';
-  });
-
-  const efeitos = dados.effect_entries || [];
-  const efeitoPortugues = efeitos.find(item => item.language && item.language.name === 'pt');
-  const efeitoIngles = efeitos.find(item => item.language && item.language.name === 'en');
-  const efeitoEscolhido = efeitoPortugues || efeitoIngles || null;
-
-  const descricoes = dados.flavor_text_entries || [];
-  const descricaoPortugues = descricoes.filter(item => item.language && item.language.name === 'pt');
-  const descricaoIngles = descricoes.filter(item => item.language && item.language.name === 'en');
-  const descricaoEscolhida = descricaoPortugues.length
-    ? descricaoPortugues[descricaoPortugues.length - 1]
-    : (descricaoIngles.length ? descricaoIngles[descricaoIngles.length - 1] : null);
+  // Nome, efeito e descricao no idioma atual; sem ele, em ingles.
+  const nomeEscolhido = entradaNoIdioma(dados.names);
+  const efeitoEscolhido = entradaNoIdioma(dados.effect_entries);
+  const descricaoEscolhida = entradaNoIdioma(dados.flavor_text_entries);
 
   let efeito = efeitoEscolhido ? efeitoEscolhido.effect : '';
   let efeitoCurto = efeitoEscolhido ? efeitoEscolhido.short_effect : '';
@@ -342,8 +339,7 @@ function paraModeloMovimento(dados, aprendizagem) {
     efeitoCurto = String(efeitoCurto).replace(/\$effect_chance/g, String(chance));
   }
 
-  const nome = (nomesPortugues && nomesPortugues.name) ||
-    (nomesIngles && nomesIngles.name) || arrumarTexto(dados.name);
+  const nome = (nomeEscolhido && nomeEscolhido.name) || arrumarTexto(dados.name);
   const metodo = aprendizagem && aprendizagem.move_learn_method
     ? aprendizagem.move_learn_method.name
     : 'unknown';
@@ -351,11 +347,11 @@ function paraModeloMovimento(dados, aprendizagem) {
   return {
     nomeApi: dados.name,
     nome: nome,
-    tipo: traduzirTipo(dados.type ? dados.type.name : 'unknown'),
+    tipo: dados.type ? dados.type.name : 'unknown',
     poder: Number.isFinite(dados.power) ? dados.power : null,
     precisao: Number.isFinite(dados.accuracy) ? dados.accuracy : null,
     pp: Number.isFinite(dados.pp) ? dados.pp : null,
-    categoria: dados.damage_class ? traduzirCategoriaMovimento(dados.damage_class.name) : 'Desconhecida',
+    categoria: dados.damage_class ? traduzirCategoriaMovimento(dados.damage_class.name) : t('golpe.categoria.desconhecida'),
     metodoAprendizagem: metodo,
     metodoAprendizagemTexto: traduzirMetodoAprendizagem(metodo),
     nivelAprendizagem: aprendizagem && metodo === 'level-up'
@@ -413,11 +409,11 @@ async function obterMovimentosPokemon(idOuNome) {
         resultados[indice] = {
           nomeApi: movimento.nome,
           nome: arrumarTexto(movimento.nome),
-          tipo: 'Desconhecido',
+          tipo: 'unknown',
           poder: null,
           precisao: null,
           pp: null,
-          categoria: 'Desconhecida',
+          categoria: t('golpe.categoria.desconhecida'),
           metodoAprendizagem: metodo,
           metodoAprendizagemTexto: traduzirMetodoAprendizagem(metodo),
           nivelAprendizagem: aprendizagem && metodo === 'level-up'
@@ -436,7 +432,7 @@ async function obterMovimentosPokemon(idOuNome) {
     const nivelA = Number.isFinite(a.nivelAprendizagem) ? a.nivelAprendizagem : Number.MAX_SAFE_INTEGER;
     const nivelB = Number.isFinite(b.nivelAprendizagem) ? b.nivelAprendizagem : Number.MAX_SAFE_INTEGER;
     if (nivelA !== nivelB) return nivelA - nivelB;
-    return a.nome.localeCompare(b.nome, 'pt-BR');
+    return a.nome.localeCompare(b.nome, IDIOMAS[idiomaAtual].regiao);
   });
 }
 

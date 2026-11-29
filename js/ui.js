@@ -21,14 +21,15 @@ function numeroFormatado(id) {
 
 /* --------------------------------------------------------------------------
    As plaquinhas de tipo (Fogo, Água, ...).
-   O nome do tipo vai tambem no data-tipo: e por ele que o CSS escolhe a cor.
+   Recebe as chaves da API (fire, water). A chave vai no data-tipo: e por ela
+   que o CSS escolhe a cor. O texto e o nome no idioma atual.
    -------------------------------------------------------------------------- */
 function criarPlacasDeTipo(tipos) {
   const caixa = elemento('p');
   caixa.className = 'tipos';
 
   tipos.forEach(function (tipo) {
-    const placa = elemento('span', tipo);
+    const placa = elemento('span', traduzirTipo(tipo));
     placa.className = 'tipo';
     placa.dataset.tipo = tipo;
     caixa.appendChild(placa);
@@ -52,8 +53,8 @@ function criarBotaoFavorito(pokemon) {
   function pintar() {
     const favorito = estaFavoritado(pokemon.id);
     const texto = favorito
-      ? 'Remover ' + pokemon.nome + ' dos favoritos'
-      : 'Adicionar ' + pokemon.nome + ' aos favoritos';
+      ? t('card.desfavoritar', { nome: pokemon.nome })
+      : t('card.favoritar', { nome: pokemon.nome });
 
     botao.textContent = favorito ? '★' : '☆';
     botao.setAttribute('aria-pressed', String(favorito));
@@ -81,7 +82,7 @@ function criarBotaoFavorito(pokemon) {
 function atualizarLinksComparacao() {
   const quantidade = lerComparacao().length;
   document.querySelectorAll('.link-comparacao').forEach(function (link) {
-    link.textContent = 'Comparar (' + quantidade + '/6)';
+    link.textContent = t('menu.comparar', { quantidade, maximo: MAX_POKEMONS_COMPARACAO });
   });
 }
 
@@ -92,11 +93,11 @@ function criarBotaoComparacao(pokemon) {
 
   function pintar() {
     const selecionado = estaNaComparacao(pokemon.id);
-    botao.textContent = selecionado ? '✓ Comparando' : 'Comparar';
+    botao.textContent = selecionado ? t('card.comparando') : t('card.comparar');
     botao.setAttribute('aria-pressed', String(selecionado));
     botao.title = selecionado
-      ? 'Remover ' + pokemon.nome + ' da comparação'
-      : 'Adicionar ' + pokemon.nome + ' à comparação';
+      ? t('comparacao.remover-de', { nome: pokemon.nome })
+      : t('comparacao.adicionar-a', { nome: pokemon.nome });
   }
 
   botao.addEventListener('click', function (evento) {
@@ -105,7 +106,7 @@ function criarBotaoComparacao(pokemon) {
 
     const resultado = alternarComparacao(pokemon);
     if (resultado.cheia) {
-      window.alert('A comparação já possui 6 Pokémon. Remova um para adicionar outro.');
+      window.alert(t('comparacao.cheia', { maximo: MAX_POKEMONS_COMPARACAO }));
       return;
     }
 
@@ -151,15 +152,16 @@ function criarCardPokemon(pokemon, opcoes) {
   link.appendChild(titulo);
   card.appendChild(link);
 
-  // Tipo(s) do Pokemon, ja em portugues, cada um na sua plaquinha colorida.
-  card.appendChild(criarPlacasDeTipo(pokemon.tipos));
+  // Tipo(s) do Pokemon, cada um na sua plaquinha colorida. Chegam como chaves
+  // da PokeAPI (fire); o rotulo no idioma atual sai quando a placa e desenhada.
+  card.appendChild(criarPlacasDeTipo(tiposDoPokemon(pokemon)));
 
   if (opcoes.comBotaoFavorito) {
     card.appendChild(criarBotaoFavorito(pokemon));
   }
 
   if (opcoes.comBotaoRemover) {
-    const botao = elemento('button', '✖ Remover dos favoritos');
+    const botao = elemento('button', t('card.remover-favorito'));
     botao.type = 'button';
     botao.addEventListener('click', function () {
       removerFavorito(pokemon.id);
@@ -262,6 +264,10 @@ function ligarLimparBusca() {
   });
 }
 
+// O HTML vem em portugues: traduz e poe o seletor antes de ligar o resto.
+aplicarTraducoes();
+criarSeletorIdioma();
+atualizarLinksComparacao();
 ligarBotaoVoltar();
 ligarLimparBusca();
 
@@ -270,11 +276,11 @@ ligarLimparBusca();
    Nasce no JS, so aparece depois de rolar a pagina um pouco e leva ao topo.
    -------------------------------------------------------------------------- */
 function criarBotaoVoltarAoTopo() {
-  const botao = elemento('button', '▲ Topo');
+  const botao = elemento('button', t('topo.botao'));
   botao.type = 'button';
   botao.className = 'botao-topo';
-  botao.title = 'Voltar ao topo';
-  botao.setAttribute('aria-label', 'Voltar ao topo');
+  botao.title = t('topo.titulo');
+  botao.setAttribute('aria-label', t('topo.titulo'));
   botao.hidden = true;
 
   botao.addEventListener('click', function () {

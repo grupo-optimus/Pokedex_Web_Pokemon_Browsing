@@ -19,12 +19,14 @@ const REGIOES = [
 /* As categorias especiais.
    'lendario' e 'mitico' saem das listas de numero aqui de baixo.
    'mega' e 'gmax' saem do NOME do Pokemon no indice: a PokeAPI cadastra essas
-   formas como Pokemon separado, tipo "charizard-mega-x" e "venusaur-gmax". */
+   formas como Pokemon separado, tipo "charizard-mega-x" e "venusaur-gmax".
+   O nome que aparece no chip mora em js/textos.js, na chave
+   filtro.categoria.<chave>, para sair no idioma escolhido. */
 const CATEGORIAS = [
-  { chave: 'lendario', nome: 'Lendários'   },
-  { chave: 'mitico',   nome: 'Míticos'     },
-  { chave: 'mega',     nome: 'Mega'        },
-  { chave: 'gmax',     nome: 'Gigantamax'  }
+  { chave: 'lendario' },
+  { chave: 'mitico'   },
+  { chave: 'mega'     },
+  { chave: 'gmax'     }
 ];
 
 /* --------------------------------------------------------------------------

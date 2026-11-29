@@ -10,23 +10,26 @@
 
   <link rel="icon" href="img/pokeicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Idioma antes de tudo: ajusta o lang e segura a tela ate a traducao entrar. -->
+  <script src="js/textos.js"></script>
+  <script src="js/i18n.js"></script>
 </head>
 <body>
 
   <!-- ================= TOPO ================= -->
   <header>
     <h1>
-      <a class="marca" href="index.html" title="Voltar ao início">
+      <a class="marca" href="index.html" title="Voltar ao início" data-i18n-title="menu.inicio">
         <img src="img/pokeicon.png" alt="" class="marca-icone">
         <span>Optimus<span>Dex</span></span>
       </a>
     </h1>
-    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu"></button>
+    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu" data-i18n-aria-label="menu.abrir"></button>
     <nav id="menu" popover>
-      <a href="favoritos.html">&#9733; Meus Favoritos</a>
+      <a href="favoritos.html" data-i18n="menu.favoritos">&#9733; Meus Favoritos</a>
       <a href="comparar.html" class="link-comparacao">Comparar (0/6)</a>
       <button type="button" class="menu-fundo" popovertarget="menu"
-              popovertargetaction="hide" aria-label="Fechar menu"></button>
+              popovertargetaction="hide" aria-label="Fechar menu" data-i18n-aria-label="menu.fechar"></button>
     </nav>
   </header>
 
@@ -36,15 +39,16 @@
   <!-- Form nao recarrega a pagina; o JS segura o submit e busca na API. -->
   <section>
     <form id="form-busca" role="search">
-      <label for="busca">Nome ou número da Pokédex:</label>
+      <label for="busca" data-i18n="busca.rotulo">Nome ou número da Pokédex:</label>
       <div class="campo-busca">
-        <input type="search" id="busca" name="q" placeholder="Nome ou ID">
+        <input type="search" id="busca" name="q" placeholder="Nome ou ID" data-i18n-placeholder="busca.placeholder">
         <button type="button" class="btn-limpar-busca"
-                title="Limpar busca" aria-label="Limpar busca"></button>
+                title="Limpar busca" data-i18n-title="busca.limpar"
+                aria-label="Limpar busca" data-i18n-aria-label="busca.limpar"></button>
       </div>
-      <button type="submit">Buscar</button>
+      <button type="submit" data-i18n="busca.botao">Buscar</button>
       <button type="button" id="btn-filtros"
-              aria-expanded="false" aria-controls="painel-filtros">Filtros</button>
+              aria-expanded="false" aria-controls="painel-filtros" data-i18n="filtro.botao">Filtros</button>
     </form>
 
     <!-- ================= FILTROS =================
@@ -53,27 +57,27 @@
     <div id="painel-filtros" hidden>
 
       <fieldset>
-        <legend>Tipo</legend>
+        <legend data-i18n="filtro.legenda.tipo">Tipo</legend>
         <div class="chips" id="filtro-tipos"></div>
       </fieldset>
 
       <fieldset>
-        <legend>Região</legend>
+        <legend data-i18n="filtro.legenda.regiao">Região</legend>
         <div class="chips" id="filtro-regioes"></div>
       </fieldset>
 
       <fieldset>
-        <legend>Categoria</legend>
+        <legend data-i18n="filtro.legenda.categoria">Categoria</legend>
         <div class="chips" id="filtro-categorias"></div>
       </fieldset>
 
-      <p id="aviso-filtro" hidden>
+      <p id="aviso-filtro" hidden data-i18n="filtro.aviso-formas">
         Mega e Gigantamax são formas alternativas: elas não entram no filtro de região.
       </p>
 
       <div class="filtros-acoes">
-        <button type="button" id="btn-limpar-filtros">Limpar</button>
-        <button type="button" id="btn-aplicar-filtros">Aplicar</button>
+        <button type="button" id="btn-limpar-filtros" data-i18n="filtro.limpar">Limpar</button>
+        <button type="button" id="btn-aplicar-filtros" data-i18n="filtro.aplicar">Aplicar</button>
       </div>
 
     </div>
@@ -84,27 +88,27 @@
   <main>
 
     <!-- A requisicao ainda esta em andamento. -->
-    <p id="estado-carregando">Carregando Pokémons…</p>
+    <p id="estado-carregando" data-i18n="lista.carregando">Carregando Pokémons…</p>
 
     <!-- Deu ruim na PokeAPI (RF007). Mensagem + botao de tentar de novo. -->
     <section id="estado-erro" hidden>
-      <h2>Deu ruim</h2>
-      <p id="mensagem-erro">Não foi possível carregar os Pokémons.</p>
-      <button type="button" id="btn-tentar">Tentar novamente</button>
+      <h2 data-i18n="erro.titulo">Deu ruim</h2>
+      <p id="mensagem-erro" data-i18n="lista.erro">Não foi possível carregar os Pokémons.</p>
+      <button type="button" id="btn-tentar" data-i18n="erro.tentar">Tentar novamente</button>
     </section>
 
     <!-- Buscou e nao achou nada. -->
-    <p id="sem-resultado" hidden>Nenhum Pokémon encontrado com esse nome ou número.</p>
+    <p id="sem-resultado" hidden data-i18n="lista.vazio">Nenhum Pokémon encontrado com esse nome ou número.</p>
 
     <!-- Aqui o JS monta os cards (numero, nome, imagem, tipo). -->
     <ul id="lista-pokemons" hidden></ul>
 
     <!-- ================= PAGINACAO (RF001) ================= -->
     <!-- Pokemon e mil. Mostra 20 por vez. -->
-    <nav id="paginacao" aria-label="Paginação" hidden>
-      <button type="button" id="btn-anterior">&#9664; Anterior</button>
+    <nav id="paginacao" aria-label="Paginação" data-i18n-aria-label="lista.paginacao" hidden>
+      <button type="button" id="btn-anterior" data-i18n="lista.anterior">&#9664; Anterior</button>
       <span id="info-pagina"></span>
-      <button type="button" id="btn-proxima">Próxima &#9654;</button>
+      <button type="button" id="btn-proxima" data-i18n="lista.proxima">Próxima &#9654;</button>
     </nav>
 
   </main>
@@ -120,22 +124,22 @@
               <span>Optimus<span>Dex</span></span>
           </div>
 
-            <p>
+            <p data-i18n="rodape.descricao">
                 Explore o universo Pokémon em uma Pokédex moderna,
                 simples e interativa.
             </p>
         </div>
 
         <div class="footer-section">
-            <h3>Projeto</h3>
-            <a href="sobre-projeto.html">Sobre o projeto</a>
+            <h3 data-i18n="rodape.projeto">Projeto</h3>
+            <a href="sobre-projeto.html" data-i18n="rodape.sobre">Sobre o projeto</a>
             <a href="index.html">Pokédex</a>
-            <a href="favoritos.html">Favoritos</a>
-            <a href="comparar.html">Comparar</a>
+            <a href="favoritos.html" data-i18n="rodape.favoritos">Favoritos</a>
+            <a href="comparar.html" data-i18n="rodape.comparar">Comparar</a>
         </div>
 
         <div class="footer-section">
-            <h3>Recursos</h3>
+            <h3 data-i18n="rodape.recursos">Recursos</h3>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">
                 PokéAPI
             </a>
@@ -146,8 +150,8 @@
 
         <div class="footer-section">
             <h3>Grupo Optimus</h3>
-            <p>Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
-            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer">
+            <p data-i18n="rodape.academico">Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
+            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="rodape.outros-projetos">
                 Conheça outros projetos
             </a>
         </div>
@@ -160,7 +164,7 @@
         </p>
 
         <p>
-            Dados fornecidos pela
+            <span data-i18n="rodape.dados">Dados fornecidos pela</span>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a>
         </p>
     </div>

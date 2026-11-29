@@ -22,7 +22,7 @@ function desenhar() {
         normalizarTexto(p.nome).includes(termo) || String(p.id).includes(termo)
       );
 
-  contadorEl.textContent = todos.length + ' favorito(s)';
+  contadorEl.textContent = t('favoritos.contador', { quantidade: todos.length });
 
   listaEl.replaceChildren();
   visiveis.forEach(function (pokemon) {
