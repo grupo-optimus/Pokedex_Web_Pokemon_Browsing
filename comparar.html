@@ -3,51 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comparar Pokémon — OptimusDex</title>
+  <title data-i18n="comparacao.titulo-aba">Comparar Pokémon — OptimusDex</title>
   <link rel="icon" href="img/pokeicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Idioma antes de tudo: ajusta o lang e segura a tela ate a traducao entrar. -->
+  <script src="js/textos.js"></script>
+  <script src="js/i18n.js"></script>
 </head>
 <body>
   <header>
     <h1>
-      <a class="marca" href="index.html" title="Voltar ao início">
+      <a class="marca" href="index.html" title="Voltar ao início" data-i18n-title="menu.inicio">
         <img src="img/pokeicon.png" alt="" class="marca-icone">
         <span>Optimus<span>Dex</span></span>
       </a>
     </h1>
-    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu"></button>
+    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu" data-i18n-aria-label="menu.abrir"></button>
     <nav id="menu" popover>
       <a href="index.html" id="btn-voltar">&#9664; Pokédex</a>
-      <a href="favoritos.html">&#9733; Meus Favoritos</a>
+      <a href="favoritos.html" data-i18n="menu.favoritos">&#9733; Meus Favoritos</a>
       <button type="button" class="menu-fundo" popovertarget="menu"
-              popovertargetaction="hide" aria-label="Fechar menu"></button>
+              popovertargetaction="hide" aria-label="Fechar menu" data-i18n-aria-label="menu.fechar"></button>
     </nav>
   </header>
 
   <main>
     <section class="cabecalho-comparacao">
       <div>
-        <h2>Comparação de Pokémon</h2>
-        <p>Compare de 2 a 6 Pokémon pelos atributos-base.</p>
+        <h2 data-i18n="comparacao.titulo">Comparação de Pokémon</h2>
+        <p data-i18n="comparacao.descricao">Compare de 2 a 6 Pokémon pelos atributos-base.</p>
       </div>
-      <button type="button" id="btn-limpar-comparacao">Limpar comparação</button>
+      <button type="button" id="btn-limpar-comparacao" data-i18n="comparacao.limpar">Limpar comparação</button>
     </section>
 
-    <p id="estado-carregando-comparacao" hidden>Carregando comparação…</p>
+    <p id="estado-carregando-comparacao" hidden data-i18n="comparacao.carregando">Carregando comparação…</p>
 
     <section id="estado-erro-comparacao" hidden>
-      <h2>Deu ruim</h2>
-      <p id="mensagem-erro-comparacao">Não foi possível carregar a comparação.</p>
+      <h2 data-i18n="erro.titulo">Deu ruim</h2>
+      <p id="mensagem-erro-comparacao" data-i18n="comparacao.erro">Não foi possível carregar a comparação.</p>
     </section>
 
     <section id="estado-vazio-comparacao" class="estado-comparacao-vazio">
-      <h2>Selecione Pokémon para comparar</h2>
-      <p>Adicione pelo menos 2 Pokémon usando o botão “Comparar” nos cards ou na tela de detalhes.</p>
-      <a class="botao-comparacao-link" href="index.html">Voltar para a Pokédex</a>
+      <h2 data-i18n="comparacao.vazio.titulo">Selecione Pokémon para comparar</h2>
+      <p data-i18n="comparacao.vazio.texto">Adicione pelo menos 2 Pokémon usando o botão “Comparar” nos cards ou na tela de detalhes.</p>
+      <a class="botao-comparacao-link" href="index.html" data-i18n="comparacao.vazio.link">Voltar para a Pokédex</a>
     </section>
 
     <section id="tabela-comparacao" class="tabela-comparacao" hidden aria-labelledby="titulo-tabela-comparacao">
-      <h2 id="titulo-tabela-comparacao">Atributos-base</h2>
+      <h2 id="titulo-tabela-comparacao" data-i18n="comparacao.tabela.titulo">Atributos-base</h2>
       <div class="tabela-comparacao-scroll">
         <table>
           <thead>
@@ -66,31 +69,31 @@
           <img src="img/pokeicon.png" alt="" class="marca-icone">
           <span>Optimus<span>Dex</span></span>
         </div>
-        <p>Explore o universo Pokémon em uma Pokédex moderna, simples e interativa.</p>
+        <p data-i18n="rodape.descricao">Explore o universo Pokémon em uma Pokédex moderna, simples e interativa.</p>
       </div>
       <div class="footer-section">
-        <h3>Projeto</h3>
-        <a href="sobre-projeto.html">Sobre o projeto</a>
+        <h3 data-i18n="rodape.projeto">Projeto</h3>
+        <a href="sobre-projeto.html" data-i18n="rodape.sobre">Sobre o projeto</a>
         <a href="index.html">Pokédex</a>
-        <a href="favoritos.html">Favoritos</a>
-        <a href="comparar.html">Comparar</a>
+        <a href="favoritos.html" data-i18n="rodape.favoritos">Favoritos</a>
+        <a href="comparar.html" data-i18n="rodape.comparar">Comparar</a>
       </div>
       <div class="footer-section">
-        <h3>Recursos</h3>
+        <h3 data-i18n="rodape.recursos">Recursos</h3>
         <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a>
         <a href="https://github.com/grupo-optimus/Pokedex_Web_Pokemon_Browsing" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div class="footer-section">
         <h3>Grupo Optimus</h3>
-        <p>Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
-        <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer">
+        <p data-i18n="rodape.academico">Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
+        <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="rodape.outros-projetos">
           Conheça outros projetos
         </a>
       </div>
     </div>
     <div class="footer-bottom">
       <p>© 2026 Grupo Optimus · OptimusDex</p>
-      <p>Dados fornecidos pela <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a></p>
+      <p><span data-i18n="rodape.dados">Dados fornecidos pela</span> <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a></p>
     </div>
   </footer>
 

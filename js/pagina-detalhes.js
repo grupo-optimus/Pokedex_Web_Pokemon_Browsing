@@ -108,16 +108,17 @@ function nivelDoAtributo(valor) {
 function atualizarBotaoFavorito() {
   const favorito = estaFavoritado(pokemonAtual.id);
   botaoFavorito.textContent = favorito
-    ? '★ Remover dos favoritos'
-    : '☆ Adicionar aos favoritos';
+    ? t('detalhes.desfavoritar')
+    : t('detalhes.favoritar');
   botaoFavorito.setAttribute('aria-pressed', String(favorito));
 }
 
 
+// Recebe chaves de tipo (fire): a chave vai no data-tipo, o texto e traduzido.
 function desenharTiposEficacia(caixa, tipos) {
   caixa.replaceChildren();
   tipos.forEach(function (tipo) {
-    const item = elemento('li', tipo);
+    const item = elemento('li', traduzirTipo(tipo));
     item.className = 'tipo';
     item.dataset.tipo = tipo;
     caixa.appendChild(item);
@@ -143,7 +144,7 @@ function desenharVantagensEFraquezas(efetividade) {
 
 function atualizarBotaoComparar() {
   const selecionado = estaNaComparacao(pokemonAtual.id);
-  botaoComparar.textContent = selecionado ? '✓ Remover da comparação' : '+ Comparar Pokémon';
+  botaoComparar.textContent = selecionado ? t('detalhes.comparando') : t('detalhes.comparar');
   botaoComparar.setAttribute('aria-pressed', String(selecionado));
 }
 
@@ -151,8 +152,9 @@ function atualizarBotaoComparar() {
 
 /* --------------------------------------------------------------------------
    HISTÓRIA
-   Primeiro pega a entrada original em inglês na PokéAPI. Depois passa somente
-   o texto para a função de tradução de traducoes.js.
+   Primeiro pega a entrada na PokéAPI, no idioma da página ou em inglês.
+   Quando ela não está no idioma da página, passa somente o texto para a
+   função de tradução de traducoes.js.
    -------------------------------------------------------------------------- */
 function estadoHistoria(estado) {
   mostrar(historiaCarregandoEl, estado === 'carregando');
@@ -165,14 +167,18 @@ async function carregarHistoria(id) {
   historiaEl.textContent = '';
 
   try {
-    const historiaIngles = await obterHistoriaPokemon(id);
-    const historiaPortugues = await traduzirHistoria(historiaIngles);
+    const historia = await obterHistoriaPokemon(id);
+    const idioma = IDIOMAS[idiomaAtual];
+    const historiaNoIdioma = idioma.api.includes(historia.idioma)
+      ? historia.texto
+      : await traduzirTexto(historia.texto, idioma.tradutor);
 
-    if (!historiaPortugues) {
-      throw new Error('História vazia.');
+    if (!historiaNoIdioma) {
+      // Mensagem interna: o catch troca pelo aviso da tela, entao nao precisa de chave.
+      throw new Error('Historia vazia.');
     }
 
-    historiaEl.textContent = historiaPortugues;
+    historiaEl.textContent = historiaNoIdioma;
     estadoHistoria('pronto');
   } catch (erro) {
     estadoHistoria('erro');
@@ -186,9 +192,9 @@ async function carregarHistoria(id) {
    -------------------------------------------------------------------------- */
 function textoAprendizagemMovimento(movimento) {
   if (Number.isFinite(movimento.nivelAprendizagem)) {
-    return 'Nível ' + movimento.nivelAprendizagem;
+    return t('golpe.nivel', { nivel: movimento.nivelAprendizagem });
   }
-  return movimento.metodoAprendizagemTexto || 'Não informado';
+  return movimento.metodoAprendizagemTexto || t('detalhes.nao-informado');
 }
 
 function desenharListaMovimentos(lista) {
@@ -196,14 +202,18 @@ function desenharListaMovimentos(lista) {
   listaMovimentosEl.replaceChildren();
 
   lista.forEach(function (movimento, indice) {
+    const chaveTipo = movimento.tipo || 'unknown';
     const item = elemento('li');
     const botao = elemento('button');
     botao.type = 'button';
     botao.className = 'movimento-linha';
     botao.dataset.indice = String(indice);
-    botao.setAttribute('aria-label', movimento.nome + ', tipo ' + movimento.tipo +
-      ', poder ' + (movimento.poder === null ? 'não definido' : movimento.poder) +
-      ', aprendizagem: ' + textoAprendizagemMovimento(movimento) + '. Ver detalhes.');
+    botao.setAttribute('aria-label', t('golpe.linha-aria', {
+      nome: movimento.nome,
+      tipo: traduzirTipo(chaveTipo),
+      poder: movimento.poder === null ? t('golpe.poder-indefinido') : movimento.poder,
+      aprendizagem: textoAprendizagemMovimento(movimento)
+    }));
 
     const nome = elemento('span', movimento.nome);
     nome.className = 'movimento-nome';
@@ -211,11 +221,11 @@ function desenharListaMovimentos(lista) {
     const metadados = elemento('span');
     metadados.className = 'movimento-metadados';
 
-    const tipo = elemento('span', movimento.tipo || 'Desconhecido');
+    const tipo = elemento('span', traduzirTipo(chaveTipo));
     tipo.className = 'tipo movimento-tipo';
-    tipo.dataset.tipo = movimento.tipo || 'Desconhecido';
+    tipo.dataset.tipo = chaveTipo;
 
-    const poder = elemento('span', 'Poder ' + (movimento.poder === null ? '—' : movimento.poder));
+    const poder = elemento('span', t('golpe.poder', { poder: movimento.poder === null ? '—' : movimento.poder }));
     poder.className = 'movimento-poder';
 
     const nivel = elemento('span', textoAprendizagemMovimento(movimento));
@@ -235,21 +245,21 @@ function filtrarMovimentos() {
   const termo = normalizarTexto(buscaMovimentosEl.value);
   const filtrados = movimentosPokemon.filter(function (movimento) {
     return normalizarTexto(movimento.nome).includes(termo) ||
-      normalizarTexto(movimento.tipo).includes(termo);
+      normalizarTexto(traduzirTipo(movimento.tipo || 'unknown')).includes(termo);
   });
 
   const detalhesIndisponiveis = movimentosPokemon.filter(item => item.indisponivel).length;
   const avisoDetalhes = detalhesIndisponiveis > 0
-    ? ' ' + detalhesIndisponiveis + ' movimento(s) sem detalhes completos.'
+    ? t('golpe.lista.sem-detalhes', { quantidade: detalhesIndisponiveis })
     : '';
 
   estadoMovimentosEl.textContent = (termo
-    ? filtrados.length + ' de ' + movimentosPokemon.length + ' movimentos encontrados.'
-    : movimentosPokemon.length + ' movimentos encontrados. Selecione um para ver os detalhes.') + avisoDetalhes;
+    ? t('golpe.lista.filtrados', { encontrados: filtrados.length, total: movimentosPokemon.length })
+    : t('golpe.lista.total', { total: movimentosPokemon.length })) + avisoDetalhes;
 
   movimentosVazioEl.textContent = termo
-    ? 'Nenhum movimento corresponde à busca.'
-    : 'Este Pokémon não possui movimentos listados na PokéAPI.';
+    ? t('golpe.lista.sem-resultado')
+    : t('golpe.lista.vazia');
 
   desenharListaMovimentos(filtrados);
 }
@@ -260,14 +270,14 @@ async function carregarMovimentos(id) {
   mostrar(listaMovimentosEl, false);
   mostrar(movimentosVazioEl, false);
   mostrar(botaoTentarMovimentos, false);
-  estadoMovimentosEl.textContent = 'Carregando movimentos e consultando os detalhes na PokéAPI…';
+  estadoMovimentosEl.textContent = t('golpe.lista.consultando');
 
   try {
     movimentosPokemon = await obterMovimentosPokemon(id);
 
     if (movimentosPokemon.length === 0) {
-      estadoMovimentosEl.textContent = 'Nenhum movimento foi listado para este Pokémon.';
-      movimentosVazioEl.textContent = 'A PokéAPI não retornou movimentos para este Pokémon.';
+      estadoMovimentosEl.textContent = t('golpe.lista.nenhum');
+      movimentosVazioEl.textContent = t('golpe.lista.api-vazia');
       mostrar(movimentosVazioEl, true);
       return;
     }
@@ -275,7 +285,7 @@ async function carregarMovimentos(id) {
     buscaMovimentosEl.disabled = false;
     filtrarMovimentos();
   } catch (erro) {
-    estadoMovimentosEl.textContent = 'Não foi possível carregar os movimentos deste Pokémon.';
+    estadoMovimentosEl.textContent = t('golpe.lista.erro');
     mostrar(botaoTentarMovimentos, true);
   }
 }
@@ -287,18 +297,19 @@ function valorModalMovimento(elementoAlvo, valor) {
 async function traduzirTextoMovimento(texto, idioma) {
   const original = String(texto || '').trim();
   if (!original) return '';
-  if (idioma === 'pt' || idioma === 'pt-BR' || idioma === 'pt-br') return original;
-  if (idioma !== 'en') return original + ' (idioma: ' + idioma + ')';
+  // entradaNoIdioma so devolve o idioma da pagina ou ingles: fora dele, e ingles.
+  const destino = IDIOMAS[idiomaAtual];
+  if (destino.api.includes(idioma)) return original;
 
   const chave = idioma + ':' + original;
   if (cacheTraducaoMovimento.has(chave)) return cacheTraducaoMovimento.get(chave);
 
   try {
-    const traduzido = await traduzirHistoria(original);
+    const traduzido = await traduzirTexto(original, destino.tradutor);
     cacheTraducaoMovimento.set(chave, traduzido);
     return traduzido;
   } catch (erro) {
-    const originalIdentificado = original + ' (texto original em inglês; tradução indisponível)';
+    const originalIdentificado = original + t('golpe.sem-traducao');
     cacheTraducaoMovimento.set(chave, originalIdentificado);
     return originalIdentificado;
   }
@@ -309,11 +320,11 @@ async function carregarTextosModalMovimento(movimento, token) {
   const descricao = movimento.descricao || '';
 
   modalCarregandoMovimentoEl.hidden = false;
-  modalEfeitoMovimentoEl.textContent = efeito ? 'Traduzindo descrição…' : 'A PokéAPI não disponibiliza um efeito textual para este movimento.';
-  modalDescricaoMovimentoEl.textContent = descricao ? 'Traduzindo descrição…' :
-    'A PokéAPI não disponibiliza uma descrição narrativa específica da execução deste movimento.';
+  modalEfeitoMovimentoEl.textContent = efeito ? t('golpe.modal.traduzindo') : t('golpe.modal.sem-efeito');
+  modalDescricaoMovimentoEl.textContent = descricao ? t('golpe.modal.traduzindo') :
+    t('golpe.modal.sem-descricao');
 
-  const [efeitoPt, descricaoPt] = await Promise.all([
+  const [efeitoTraduzido, descricaoTraduzida] = await Promise.all([
     efeito ? traduzirTextoMovimento(efeito, movimento.efeitoIdioma) : Promise.resolve(''),
     descricao ? traduzirTextoMovimento(descricao, movimento.descricaoIdioma) : Promise.resolve('')
   ]);
@@ -321,10 +332,10 @@ async function carregarTextosModalMovimento(movimento, token) {
   // Se outra janela foi aberta durante a tradução, nao sobrescreve a selecao atual.
   if (token !== tokenModalMovimento || modalMovimentoEl.hidden) return;
 
-  modalEfeitoMovimentoEl.textContent = efeitoPt ||
-    'A PokéAPI não disponibiliza um efeito textual para este movimento.';
-  modalDescricaoMovimentoEl.textContent = descricaoPt ||
-    'A PokéAPI não disponibiliza uma descrição narrativa específica da execução deste movimento.';
+  modalEfeitoMovimentoEl.textContent = efeitoTraduzido ||
+    t('golpe.modal.sem-efeito');
+  modalDescricaoMovimentoEl.textContent = descricaoTraduzida ||
+    t('golpe.modal.sem-descricao');
   modalCarregandoMovimentoEl.hidden = true;
 }
 
@@ -334,8 +345,9 @@ function abrirModalMovimento(movimento, botaoOrigem) {
   const token = tokenModalMovimento;
 
   modalTituloMovimentoEl.textContent = movimento.nome;
-  valorModalMovimento(modalTipoMovimentoEl, movimento.tipo);
-  modalTipoMovimentoEl.dataset.tipo = movimento.tipo || '';
+  const chaveTipo = movimento.tipo || 'unknown';
+  valorModalMovimento(modalTipoMovimentoEl, traduzirTipo(chaveTipo));
+  modalTipoMovimentoEl.dataset.tipo = chaveTipo;
   valorModalMovimento(modalPoderMovimentoEl,
     movimento.poder === null ? '—' : movimento.poder);
   valorModalMovimento(modalPrecisaoMovimentoEl,
@@ -345,8 +357,8 @@ function abrirModalMovimento(movimento, botaoOrigem) {
   valorModalMovimento(modalAprendizagemMovimentoEl, textoAprendizagemMovimento(movimento));
 
   modalCarregandoMovimentoEl.hidden = false;
-  modalEfeitoMovimentoEl.textContent = 'Carregando…';
-  modalDescricaoMovimentoEl.textContent = 'Carregando…';
+  modalEfeitoMovimentoEl.textContent = t('detalhes.carregando');
+  modalDescricaoMovimentoEl.textContent = t('detalhes.carregando');
   modalMovimentoEl.classList.remove('animando');
   modalMovimentoEl.hidden = false;
   modalMovimentoEl.setAttribute('aria-hidden', 'false');
@@ -374,17 +386,17 @@ function fecharModalMovimento() {
 }
 
 function desenharPokemon(pokemon) {
-  document.title = pokemon.nome + ' — Detalhes';
+  document.title = t('detalhes.titulo-aba', { nome: pokemon.nome });
 
   imagemEl.src = desenhoAtual(pokemon);
   imagemEl.alt = pokemon.nome;
   nomeEl.textContent = pokemon.nome;
   numeroEl.textContent = numeroFormatado(pokemon.id);
 
-  // Tipos. O data-tipo diz ao CSS qual cor a plaquinha usa.
+  // Tipos. O data-tipo leva a chave e diz ao CSS qual cor a plaquinha usa.
   tiposEl.replaceChildren();
-  pokemon.tipos.forEach(function (tipo) {
-    const item = elemento('li', tipo);
+  tiposDoPokemon(pokemon).forEach(function (tipo) {
+    const item = elemento('li', traduzirTipo(tipo));
     item.className = 'tipo';
     item.dataset.tipo = tipo;
     tiposEl.appendChild(item);
@@ -395,23 +407,19 @@ function desenharPokemon(pokemon) {
   pokemon.habilidades.forEach(h => habilidadesEl.appendChild(elemento('li', h)));
 
   // Peso médio: o modelo já normaliza o valor da PokéAPI para quilogramas.
+  // formatarPeso escreve na unidade do idioma (libras em en).
   if (pesoMedioEl) {
     pesoMedioEl.textContent = Number.isFinite(pokemon.pesoKg)
-      ? new Intl.NumberFormat('pt-BR', {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1
-        }).format(pokemon.pesoKg) + ' kg'
-      : 'Não informado';
+      ? formatarPeso(pokemon.pesoKg)
+      : t('detalhes.nao-informado');
   }
 
   // Altura média: o modelo já normaliza o valor da PokéAPI para metros.
+  // formatarAltura escreve na unidade do idioma (pés e polegadas em en).
   if (alturaMediaEl) {
     alturaMediaEl.textContent = Number.isFinite(pokemon.alturaMetros)
-      ? new Intl.NumberFormat('pt-BR', {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1
-        }).format(pokemon.alturaMetros) + ' m'
-      : 'Não informado';
+      ? formatarAltura(pokemon.alturaMetros)
+      : t('detalhes.nao-informado');
   }
 
   // Os seis atributos, cada um com numero e barra.
@@ -458,25 +466,26 @@ function identificarFormaEspecial(pokemon) {
   const nomeApi = String(pokemon.nomeApi || '').toLowerCase();
 
   const regras = [
-    { padrao: /-mega-x$/, rotulo: 'MEGA X' },
-    { padrao: /-mega-y$/, rotulo: 'MEGA Y' },
-    { padrao: /-mega$/, rotulo: 'MEGA' },
-    { padrao: /-gmax$/, rotulo: 'GIGANTAMAX' },
-    { padrao: /-primal$/, rotulo: 'PRIMAL' },
-    { padrao: /-ash$/, rotulo: 'ASH' },
-    { padrao: /-(alola|galar|hisui|paldea)$/, rotulo: 'REGIONAL' },
-    { padrao: /-origin$/, rotulo: 'ORIGIN' },
-    { padrao: /-(attack|defense|speed)$/, rotulo: 'FORMA' },
-    { padrao: /-(altered|sky|school|solo|complete|zen|crowned|eternamax|hero|resolute|ordinary|therian|incarnate)$/, rotulo: 'FORMA' },
-    { padrao: /-(white|black|sunny|rainy|snowy|dusk|dawn|midnight|midday|low-key|amped|full-belly|hangry)$/, rotulo: 'FORMA' },
-    { padrao: /-(10|50|100)-percent$/, rotulo: 'FORMA' },
-    { padrao: /-(rock-star|belle|pop-star|phd|libre|cosplay|original-cap|hoenn-cap|sinnoh-cap|unova-cap|kalos-cap|alola-cap|partner-cap|world-cap)$/, rotulo: 'FORMA' }
+    { padrao: /-mega-x$/, rotulo: 'mega-x' },
+    { padrao: /-mega-y$/, rotulo: 'mega-y' },
+    { padrao: /-mega$/, rotulo: 'mega' },
+    { padrao: /-gmax$/, rotulo: 'gmax' },
+    { padrao: /-primal$/, rotulo: 'primal' },
+    { padrao: /-ash$/, rotulo: 'ash' },
+    { padrao: /-(alola|galar|hisui|paldea)$/, rotulo: 'regional' },
+    { padrao: /-origin$/, rotulo: 'origem' },
+    { padrao: /-(attack|defense|speed)$/, rotulo: 'generica' },
+    { padrao: /-(altered|sky|school|solo|complete|zen|crowned|eternamax|hero|resolute|ordinary|therian|incarnate)$/, rotulo: 'generica' },
+    { padrao: /-(white|black|sunny|rainy|snowy|dusk|dawn|midnight|midday|low-key|amped|full-belly|hangry)$/, rotulo: 'generica' },
+    { padrao: /-(10|50|100)-percent$/, rotulo: 'generica' },
+    { padrao: /-(rock-star|belle|pop-star|phd|libre|cosplay|original-cap|hoenn-cap|sinnoh-cap|unova-cap|kalos-cap|alola-cap|partner-cap|world-cap)$/, rotulo: 'generica' }
   ];
 
   // Sem regra batendo, quem chamou decide o que fazer. Antes esta linha
   // devolvia 'FORMA' e carimbava a etiqueta vermelha ate no Bulbasaur.
+  // O rotulo e o fim de uma chave forma.*: o texto sai no idioma da tela.
   const encontrada = regras.find(regra => regra.padrao.test(nomeApi));
-  return encontrada ? encontrada.rotulo : null;
+  return encontrada ? t('forma.' + encontrada.rotulo) : null;
 }
 
 /* opcoes.variacao  = card da fileira de baixo (Mega, Gmax, regional...).
@@ -518,10 +527,10 @@ function criarElo(pokemon, opcoes) {
   // A etiqueta diz QUAL forma e. Quando a regra nao reconhece o sufixo, a
   // palavra generica ainda serve: o card ja esta na fileira das variacoes.
   if (config.variacao) {
-    const rotulo = identificarFormaEspecial(pokemon) || 'FORMA';
+    const rotulo = identificarFormaEspecial(pokemon) || t('forma.generica');
     const badge = elemento('span', rotulo);
     badge.className = 'forma-especial-badge';
-    badge.setAttribute('aria-label', 'Forma especial: ' + rotulo);
+    badge.setAttribute('aria-label', t('forma.aria', { forma: rotulo }));
     elo.appendChild(badge);
   }
 
@@ -693,21 +702,21 @@ function limparBrilho(visor) {
   visor.querySelectorAll('.faisca').forEach(el => el.remove());
 }
 
-/* Liga e desliga a cor rara. Troca o visor e a linha evolutiva juntos. */
 botaoComparar.addEventListener('click', function () {
   if (!pokemonAtual) return;
   const resultado = alternarComparacao(pokemonAtual);
   if (resultado.cheia) {
-    window.alert('A comparação já possui 6 Pokémon. Remova um para adicionar outro.');
+    window.alert(t('comparacao.cheia', { maximo: MAX_POKEMONS_COMPARACAO }));
     return;
   }
   atualizarBotaoComparar();
   atualizarLinksComparacao();
 });
 
+/* Liga e desliga a cor rara. Troca o visor e a linha evolutiva juntos. */
 botaoShiny.addEventListener('click', function () {
   modoShiny = !modoShiny;
-  botaoShiny.textContent = modoShiny ? 'Ver normal' : 'Ver shiny';
+  botaoShiny.textContent = modoShiny ? t('detalhes.shiny.normal') : t('detalhes.shiny.ver');
   botaoShiny.setAttribute('aria-pressed', String(modoShiny));
 
   trocarSprites();

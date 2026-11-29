@@ -1,36 +1,39 @@
 <!DOCTYPE html>
 <!-- Tela 5. Sobre o projeto.
      Pagina estatica: nao chama PokeAPI nem localStorage de Pokemon.
-     O unico JS aqui e o que acende o contador da comparacao no topo. -->
+     O JS aqui traduz os textos (textos.js/i18n.js) e acende o contador da comparacao no topo. -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sobre o projeto — OptimusDex</title>
+  <title data-i18n="sobre.titulo-aba">Sobre o projeto — OptimusDex</title>
 
-  <meta name="description"
+  <meta name="description" data-i18n-content="sobre.descricao"
         content="O OptimusDex é uma Pokédex feita por fãs para fãs: explore, favorite e compare até 6 Pokémon lado a lado.">
 
   <link rel="icon" href="img/pokeicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Idioma antes de tudo: ajusta o lang e segura a tela ate a traducao entrar. -->
+  <script src="js/textos.js"></script>
+  <script src="js/i18n.js"></script>
 </head>
 <body>
 
   <!-- ================= TOPO ================= -->
   <header>
     <h1>
-      <a class="marca" href="index.html" title="Voltar ao início">
+      <a class="marca" href="index.html" title="Voltar ao início" data-i18n-title="menu.inicio">
         <img src="img/pokeicon.png" alt="" class="marca-icone">
         <span>Optimus<span>Dex</span></span>
       </a>
     </h1>
-    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu"></button>
+    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu" data-i18n-aria-label="menu.abrir"></button>
     <nav id="menu" popover>
       <a href="index.html" id="btn-voltar">&#9664; Pokédex</a>
-      <a href="favoritos.html">&#9733; Meus Favoritos</a>
+      <a href="favoritos.html" data-i18n="menu.favoritos">&#9733; Meus Favoritos</a>
       <a href="comparar.html" class="link-comparacao">Comparar (0/6)</a>
       <button type="button" class="menu-fundo" popovertarget="menu"
-              popovertargetaction="hide" aria-label="Fechar menu"></button>
+              popovertargetaction="hide" aria-label="Fechar menu" data-i18n-aria-label="menu.fechar"></button>
     </nav>
   </header>
 
@@ -41,14 +44,14 @@
     <section class="sobre-capa">
       <img src="img/pokeicon.png" alt="" class="sobre-capa-icone">
       <div>
-        <h2 class="titulo-pagina">Sobre o projeto</h2>
-        <p class="sobre-linha-fina">Uma Pokédex feita por fãs, para fãs.</p>
+        <h2 class="titulo-pagina" data-i18n="sobre.titulo">Sobre o projeto</h2>
+        <p class="sobre-linha-fina" data-i18n="sobre.linha-fina">Uma Pokédex feita por fãs, para fãs.</p>
       </div>
     </section>
 
     <article class="sobre-texto">
 
-      <p>
+      <p data-i18n="sobre.paragrafo-1">
         Criamos uma Pokédex completa, pensada por fãs para fãs, onde você pode
         explorar todos os Pokémon com riqueza de detalhes, salvar seus favoritos
         — aqueles que marcaram sua infância ou que você simplesmente não abre mão
@@ -56,13 +59,13 @@
         decisão na hora de montar sua equipe.
       </p>
 
-      <p>
+      <p data-i18n="sobre.paragrafo-2">
         Mais do que uma ferramenta, o OptimusDex é um espaço para reviver essa
         conexão com o universo Pokémon: organizar, comparar, relembrar e,
         principalmente, continuar apaixonado por esse mundo que atravessa gerações.
       </p>
 
-      <p>
+      <p data-i18n="sobre.paragrafo-3">
         Quem cresceu com Pokémon sabe: não é só sobre capturar criaturas, é sobre
         a jornada. É lembrar da primeira vez que escolheu entre Bulbasaur,
         Charmander e Squirtle, das tardes discutindo com os amigos qual time era o
@@ -70,15 +73,15 @@
         pesquisando estatísticas.
       </p>
 
-      <p class="sobre-destaque">E toda essa paixão, você encontra aqui !!</p>
+      <p class="sobre-destaque" data-i18n="sobre.paragrafo-4">E toda essa paixão, você encontra aqui !!</p>
 
     </article>
 
     <!-- Atalhos: a pagina termina apontando pras tres telas que o texto cita. -->
-    <nav class="sobre-atalhos" aria-label="Atalhos do projeto">
-      <a href="index.html">Explorar a Pokédex</a>
-      <a href="favoritos.html">Meus Favoritos</a>
-      <a href="comparar.html">Comparar Pokémon</a>
+    <nav class="sobre-atalhos" aria-label="Atalhos do projeto" data-i18n-aria-label="sobre.atalhos">
+      <a href="index.html" data-i18n="sobre.atalho.explorar">Explorar a Pokédex</a>
+      <a href="favoritos.html" data-i18n="favoritos.titulo">Meus Favoritos</a>
+      <a href="comparar.html" data-i18n="sobre.atalho.comparar">Comparar Pokémon</a>
     </nav>
 
   </main>
@@ -94,22 +97,22 @@
               <span>Optimus<span>Dex</span></span>
           </div>
 
-            <p>
+            <p data-i18n="rodape.descricao">
                 Explore o universo Pokémon em uma Pokédex moderna,
                 simples e interativa.
             </p>
         </div>
 
         <div class="footer-section">
-            <h3>Projeto</h3>
-            <a href="sobre-projeto.html" aria-current="page">Sobre o projeto</a>
+            <h3 data-i18n="rodape.projeto">Projeto</h3>
+            <a href="sobre-projeto.html" data-i18n="rodape.sobre" aria-current="page">Sobre o projeto</a>
             <a href="index.html">Pokédex</a>
-            <a href="favoritos.html">Favoritos</a>
-            <a href="comparar.html">Comparar</a>
+            <a href="favoritos.html" data-i18n="rodape.favoritos">Favoritos</a>
+            <a href="comparar.html" data-i18n="rodape.comparar">Comparar</a>
         </div>
 
         <div class="footer-section">
-            <h3>Recursos</h3>
+            <h3 data-i18n="rodape.recursos">Recursos</h3>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">
                 PokéAPI
             </a>
@@ -120,8 +123,8 @@
 
         <div class="footer-section">
             <h3>Grupo Optimus</h3>
-            <p>Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
-            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer">
+            <p data-i18n="rodape.academico">Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
+            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="rodape.outros-projetos">
                 Conheça outros projetos
             </a>
         </div>
@@ -134,16 +137,16 @@
         </p>
 
         <p>
-            Dados fornecidos pela
+            <span data-i18n="rodape.dados">Dados fornecidos pela</span>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a>
         </p>
     </div>
   </footer>
 
-  <!-- Sem api.js: esta tela nao busca nada na rede.
-       comparacao.js + ui.js so pra manter o contador do topo igual ao das outras. -->
+  <!-- Sem api.js: esta tela nao busca nada na rede. Sem controlador: o ui.js
+       traduz os textos, cria o seletor de idioma, acende o contador do topo
+       (que conta a selecao lida pelo comparacao.js) e liga o botao Pokedex. -->
   <script src="js/comparacao.js"></script>
   <script src="js/ui.js"></script>
-  <script src="js/pagina-sobre.js"></script>
 </body>
 </html>

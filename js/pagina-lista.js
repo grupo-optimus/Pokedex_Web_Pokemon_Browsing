@@ -120,7 +120,7 @@ async function carregarPagina(pagina) {
     paginaAtual = pagina;
     desenharLista(itens);
 
-    infoPaginaEl.textContent = 'Página ' + pagina + ' de ' + totalPaginas;
+    infoPaginaEl.textContent = t('lista.pagina', { atual: pagina, total: totalPaginas });
     botaoAnterior.disabled = pagina <= 1;
     botaoProxima.disabled  = pagina >= totalPaginas;
 
@@ -146,11 +146,13 @@ async function fazerBusca(termo) {
   paginaAtual = 1;
   pintarChips();
 
+  // Antes do pedido, que falha com numero inexistente: trocar de idioma recarrega pela URL.
+  sincronizarURL();
+
   definirEstado('carregando');
 
   try {
     const achados = await buscarPokemons(termo);
-    sincronizarURL();
 
     if (achados.length === 0) {
       definirEstado('vazio');
@@ -161,7 +163,7 @@ async function fazerBusca(termo) {
     definirEstado('pronto');
   } catch (erro) {
     // Numero que nao existe cai como "nao encontrado", nao como erro de rede.
-    if (erro.message === 'Pokémon não encontrado.') {
+    if (erro.naoEncontrado) {
       definirEstado('vazio');
       return;
     }
@@ -184,7 +186,7 @@ function criarChip(grupo, valor, rotulo) {
 
   // O chip de tipo leva o mesmo data-tipo das plaquinhas do card: e por ele
   // Que o CSS pinta cada tipo com a sua cor, sem repetir a tabela aqui.
-  if (grupo === 'tipo') chip.dataset.tipo = rotulo;
+  if (grupo === 'tipo') chip.dataset.tipo = valor;
   chip.setAttribute('aria-pressed', 'false');
   chip.addEventListener('click', () => alternarChip(grupo, valor));
   return chip;
@@ -192,13 +194,18 @@ function criarChip(grupo, valor, rotulo) {
 
 function montarChips() {
   // 'unknown' e 'stellar' existem no cadastro mas nao tem Pokemon util.
-  Object.keys(TIPOS_PT)
+  Object.keys(TIPOS[IDIOMA_PADRAO])
     .filter(chave => chave !== 'unknown' && chave !== 'stellar')
-    .forEach(chave => caixaTipos.appendChild(criarChip('tipo', chave, TIPOS_PT[chave])));
+    .forEach(chave => caixaTipos.appendChild(criarChip('tipo', chave, traduzirTipo(chave))));
 
-  REGIOES.forEach(r => caixaRegioes.appendChild(criarChip('regiao', r.geracao, r.nome)));
+  // Nome de regiao e nome proprio, igual em todo idioma. So um muda, e so ele
+  // tem chave: em espanhol, Unova (geracao 5) se chama Teselia.
+  REGIOES.forEach(r => {
+    const chave = 'filtro.regiao.' + r.geracao;
+    caixaRegioes.appendChild(criarChip('regiao', r.geracao, temTexto(chave) ? t(chave) : r.nome));
+  });
 
-  CATEGORIAS.forEach(c => caixaCategorias.appendChild(criarChip('categoria', c.chave, c.nome)));
+  CATEGORIAS.forEach(c => caixaCategorias.appendChild(criarChip('categoria', c.chave, t('filtro.categoria.' + c.chave))));
 }
 
 function ehFormaAlternativa(categoria) {
