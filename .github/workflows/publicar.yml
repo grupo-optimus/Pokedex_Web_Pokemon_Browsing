@@ -1,0 +1,65 @@
+# Publica o site no GitHub Pages a cada push no main.
+# O GitHub Pages manda o navegador guardar cada arquivo por 10 minutos. Logo depois de uma
+# publicação, isso misturava scripts novos com antigos e quebrava a página. Com a versão no
+# endereço (js/ui.js?v=1a2b3c4d), o navegador não reaproveita um script antigo que guardou.
+# A versão não afeta o cache do próprio GitHub, que ele limpa a cada publicação.
+# No repositório os endereços continuam sem versão.
+# Em Settings > Pages, a fonte (Source) precisa ser "GitHub Actions".
+name: Publicar o site
+
+on:
+  push:
+    branches: [main]
+  # No PR, só confere os endereços; não publica.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No main, uma publicação por vez, sem cancelar a que já começou. Cada PR tem a sua fila.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # A versão é o começo do código do commit. Endereço com ":" (https://...) é de outro site
+      # e não muda; com "#" é link para um trecho de página e também não muda.
+      - name: Pôr a versão nos endereços de scripts e CSS
+        run: |
+          sed -i -E "s@(src|href)=\"([^\":?#]+\.(js|css))(\?[^\"]*)?\"@\1=\"\2?v=${GITHUB_SHA::8}\"@gI" *.html
+
+      # Aspas simples ou espaço perto do "=" escapam da troca: melhor parar aqui do que publicar sem versão.
+      - name: Conferir se algum endereço ficou sem a versão
+        run: |
+          if grep -noiE "(src|href)\s*=\s*[\"']?[^\"':?#> ]+\.(js|css)(\?[^\"'> ]*)?([\"'> ]|\$)" *.html | grep -vF "?v=${GITHUB_SHA::8}\""; then
+            echo "::error::Escreva o endereço assim: src=\"js/arquivo.js\" ou href=\"css/arquivo.css\". Só assim ele recebe a versão."
+            exit 1
+          fi
+
+      # Vai a raiz inteira, como antes. Arquivos e pastas que começam com ponto ficam de fora.
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: montar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v5
