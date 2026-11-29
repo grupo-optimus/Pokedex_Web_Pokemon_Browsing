@@ -101,6 +101,9 @@ function criarSeletorIdioma() {
   seletor.id = 'seletor-idioma';
   seletor.className = 'seletor-idioma';
   seletor.setAttribute('autocomplete', 'off');
+  // O CSS escolhe a bandeira do botao por este lang. So o do <html> nao basta:
+  // o tradutor do navegador pode troca-lo.
+  seletor.setAttribute('lang', idiomaAtual);
   seletor.setAttribute('aria-label', t('idioma.rotulo'));
   // Trocar recarrega a pagina: o aviso antes da troca e o que pede a WCAG 3.2.2.
   seletor.setAttribute('title', t('idioma.aviso'));
