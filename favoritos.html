@@ -5,38 +5,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meus Favoritos</title>
+  <title data-i18n="favoritos.titulo">Meus Favoritos</title>
   
   <link rel="icon" href="img/pokeicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Idioma antes de tudo: ajusta o lang e segura a tela ate a traducao entrar. -->
+  <script src="js/textos.js"></script>
+  <script src="js/i18n.js"></script>
 </head>
 <body>
 
   <header>
     <h1>
-      <a class="marca" href="index.html" title="Voltar ao início">
+      <a class="marca" href="index.html" title="Voltar ao início" data-i18n-title="menu.inicio">
         <img src="img/pokeicon.png" alt="" class="marca-icone">
         <span>Optimus<span>Dex</span></span>
       </a>
     </h1>
-    <nav>
+    <button type="button" class="btn-menu" popovertarget="menu" aria-label="Menu" data-i18n-aria-label="menu.abrir"></button>
+    <nav id="menu" popover>
       <a href="index.html" id="btn-voltar">&#9664; Pokédex</a>
       <a href="comparar.html" class="link-comparacao">Comparar (0/6)</a>
+      <button type="button" class="menu-fundo" popovertarget="menu"
+              popovertargetaction="hide" aria-label="Fechar menu" data-i18n-aria-label="menu.fechar"></button>
     </nav>
   </header>
 
   <hr>
 
   <!-- Filtra na lista que ja esta salva, sem sair pra rede. -->
-  <section>
+  <section class="busca-favoritos">
     <form id="form-busca-fav" role="search">
-      <label for="buscaFav">Buscar favoritos:</label>
+      <label for="buscaFav" data-i18n="favoritos.busca.rotulo">Buscar favoritos:</label>
       <div class="campo-busca">
-        <input type="search" id="buscaFav" name="q" placeholder="Nome ou número">
+        <input type="search" id="buscaFav" name="q" placeholder="Nome ou número" data-i18n-placeholder="favoritos.busca.placeholder">
         <button type="button" class="btn-limpar-busca"
-                title="Limpar busca" aria-label="Limpar busca"></button>
+                title="Limpar busca" data-i18n-title="busca.limpar"
+                aria-label="Limpar busca" data-i18n-aria-label="busca.limpar"></button>
       </div>
-      <button type="submit"> Buscar</button>
+      <button type="submit" data-i18n="busca.botao"> Buscar</button>
     </form>
   </section>
 
@@ -45,7 +52,7 @@
   <main>
 
     <div class="cabecalho-pagina-favoritos">
-      <h2 class="titulo-pagina">Meus Favoritos</h2>
+      <h2 class="titulo-pagina" data-i18n="favoritos.titulo">Meus Favoritos</h2>
       <p id="contador"></p>
     </div>
 
@@ -54,13 +61,13 @@
 
     <!-- Nenhum favorito guardado (RF006). -->
     <section id="estado-vazio" hidden>
-      <h2>Nenhum favorito ainda</h2>
-      <p>Você ainda não favoritou nenhum Pokémon.</p>
-      <a href="index.html">Ir para a lista</a>
+      <h2 data-i18n="favoritos.vazio.titulo">Nenhum favorito ainda</h2>
+      <p data-i18n="favoritos.vazio.texto">Você ainda não favoritou nenhum Pokémon.</p>
+      <a href="index.html" data-i18n="favoritos.vazio.link">Ir para a lista</a>
     </section>
 
     <!-- Tem favorito, mas a busca nao achou nenhum. -->
-    <p id="sem-resultado" hidden>Nenhum favorito com esse nome ou número.</p>
+    <p id="sem-resultado" hidden data-i18n="favoritos.sem-resultado">Nenhum favorito com esse nome ou número.</p>
 
   </main>
 
@@ -75,22 +82,22 @@
                 <span>Optimus<span>Dex</span></span>
             </div>
 
-            <p>
+            <p data-i18n="rodape.descricao">
                 Explore o universo Pokémon em uma Pokédex moderna,
                 simples e interativa.
             </p>
         </div>
 
         <div class="footer-section">
-            <h3>Projeto</h3>
-            <a href="sobre-projeto.html">Sobre o projeto</a>
+            <h3 data-i18n="rodape.projeto">Projeto</h3>
+            <a href="sobre-projeto.html" data-i18n="rodape.sobre">Sobre o projeto</a>
             <a href="index.html">Pokédex</a>
-            <a href="favoritos.html">Favoritos</a>
-            <a href="comparar.html">Comparar</a>
+            <a href="favoritos.html" data-i18n="rodape.favoritos">Favoritos</a>
+            <a href="comparar.html" data-i18n="rodape.comparar">Comparar</a>
         </div>
 
         <div class="footer-section">
-            <h3>Recursos</h3>
+            <h3 data-i18n="rodape.recursos">Recursos</h3>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">
                 PokéAPI
             </a>
@@ -101,8 +108,8 @@
 
         <div class="footer-section">
             <h3>Grupo Optimus</h3>
-            <p>Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
-            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer">
+            <p data-i18n="rodape.academico">Projeto acadêmico desenvolvido pelo Grupo Optimus.</p>
+            <a href="https://grupo-optimus.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="rodape.outros-projetos">
                 Conheça outros projetos
             </a>
         </div>
@@ -115,7 +122,7 @@
         </p>
 
         <p>
-            Dados fornecidos pela
+            <span data-i18n="rodape.dados">Dados fornecidos pela</span>
             <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a>
         </p>
     </div>
@@ -127,5 +134,6 @@
   <script src="js/comparacao.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/pagina-favoritos.js"></script>
+  <script src="js/player.js"></script>
 </body>
 </html>

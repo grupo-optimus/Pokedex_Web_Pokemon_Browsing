@@ -19,16 +19,162 @@ function numeroFormatado(id) {
   return '#' + String(id).padStart(3, '0');
 }
 
+
+/* --------------------------------------------------------------------------
+   MICROANIMACOES COMPARTILHADAS
+   -------------------------------------------------------------------------- */
+function movimentoReduzidoAtivo() {
+  return Boolean(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+/* Reinicia uma animacao mesmo quando a mesma classe ja estava aplicada. */
+function reproduzirAnimacao(alvo, classe) {
+  if (!alvo || movimentoReduzidoAtivo()) return;
+  alvo.classList.remove(classe);
+  if (typeof alvo.getAnimations === 'function') {
+    alvo.getAnimations().forEach(animacao => animacao.cancel());
+  }
+  void alvo.offsetWidth;
+  alvo.classList.add(classe);
+}
+
+/* Entrada escalonada dos cards da Pokédex e da pagina de favoritos. */
+function animarEntradaLista(lista) {
+  if (!lista) return;
+
+  lista.classList.remove('animar-cards');
+  Array.from(lista.children).forEach(function (item, indice) {
+    item.style.setProperty('--atraso-card', Math.min(indice * 32, 640) + 'ms');
+  });
+
+  if (movimentoReduzidoAtivo()) {
+    Array.from(lista.children).forEach(item => item.style.removeProperty('--atraso-card'));
+    return;
+  }
+
+  void lista.offsetWidth;
+  lista.classList.add('animar-cards');
+}
+
+/* Feedback ao favoritar, com pequenos brilhos em pixels ao adicionar. */
+function animarFeedbackFavorito(botao) {
+  if (!botao || movimentoReduzidoAtivo()) return;
+  reproduzirAnimacao(botao, 'favorito-pulsar');
+  if (botao.getAttribute('aria-pressed') !== 'true') return;
+
+  const direcoes = [
+    ['-10px', '-12px'], ['10px', '-12px'],
+    ['-12px', '9px'], ['12px', '9px']
+  ];
+
+  direcoes.forEach(function (direcao, indice) {
+    const brilho = elemento('span');
+    brilho.className = 'brilho-favorito';
+    brilho.setAttribute('aria-hidden', 'true');
+    brilho.style.setProperty('--brilho-x', direcao[0]);
+    brilho.style.setProperty('--brilho-y', direcao[1]);
+    brilho.style.setProperty('--brilho-atraso', (indice * 25) + 'ms');
+    brilho.addEventListener('animationend', () => brilho.remove(), { once: true });
+    botao.appendChild(brilho);
+  });
+}
+
+/* --------------------------------------------------------------------------
+   TRANSICAO RETRO ENTRE PAGINAS
+   O mosaico so intercepta links internos comuns. Ancora, download, nova aba,
+   links externos e navegacao modificada pelo usuario continuam normais.
+   -------------------------------------------------------------------------- */
+const CHAVE_TRANSICAO_PIXEL = 'optimusdex:transicao-pixel';
+
+function criarTransicaoPixel(modo) {
+  if (movimentoReduzidoAtivo()) return null;
+
+  const camada = elemento('div');
+  camada.className = 'transicao-pixel transicao-pixel-' + modo;
+  camada.setAttribute('aria-hidden', 'true');
+
+  const colunas = 12;
+  const linhas = 8;
+  for (let linha = 0; linha < linhas; linha++) {
+    for (let coluna = 0; coluna < colunas; coluna++) {
+      const bloco = elemento('span');
+      bloco.className = 'transicao-pixel-bloco';
+      bloco.style.setProperty('--pixel-atraso', ((linha + coluna) * 13) + 'ms');
+      camada.appendChild(bloco);
+    }
+  }
+
+  document.body.appendChild(camada);
+  return camada;
+}
+
+function iniciarTransicoesDePagina() {
+  if (!document.body || !document.body.classList) return;
+  document.body.classList.add('page-enter');
+
+  let veioDeOutraPagina = false;
+  try {
+    veioDeOutraPagina = window.sessionStorage.getItem(CHAVE_TRANSICAO_PIXEL) === '1';
+    window.sessionStorage.removeItem(CHAVE_TRANSICAO_PIXEL);
+  } catch (erro) {
+    // Armazenamento indisponivel: a navegacao segue sem o mosaico.
+  }
+
+  if (veioDeOutraPagina) {
+    const camada = criarTransicaoPixel('entrada');
+    if (camada) window.setTimeout(() => camada.remove(), 700);
+  }
+
+  document.addEventListener('click', function (evento) {
+    if (evento.defaultPrevented || evento.button !== 0 ||
+        evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+
+    const origem = evento.target;
+    const link = origem && typeof origem.closest === 'function'
+      ? origem.closest('a[href]')
+      : null;
+    if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+
+    let destino;
+    try {
+      destino = new URL(link.href, window.location.href);
+    } catch (erro) {
+      return;
+    }
+
+    if (destino.origin !== window.location.origin) return;
+    if (destino.href === window.location.href) return;
+    if (destino.pathname === window.location.pathname &&
+        destino.search === window.location.search && destino.hash) return;
+
+    evento.preventDefault();
+    try {
+      window.sessionStorage.setItem(CHAVE_TRANSICAO_PIXEL, '1');
+    } catch (erro) {
+      // Sem sessionStorage, a navegacao ainda funciona.
+    }
+
+    const camada = criarTransicaoPixel('saida');
+    if (!camada) {
+      window.location.assign(destino.href);
+      return;
+    }
+    window.setTimeout(() => window.location.assign(destino.href), 520);
+  });
+}
+
 /* --------------------------------------------------------------------------
    As plaquinhas de tipo (Fogo, Água, ...).
-   O nome do tipo vai tambem no data-tipo: e por ele que o CSS escolhe a cor.
+   Recebe as chaves da API (fire, water). A chave vai no data-tipo: e por ela
+   que o CSS escolhe a cor. O texto e o nome no idioma atual.
    -------------------------------------------------------------------------- */
 function criarPlacasDeTipo(tipos) {
   const caixa = elemento('p');
   caixa.className = 'tipos';
 
   tipos.forEach(function (tipo) {
-    const placa = elemento('span', tipo);
+    const placa = elemento('span', traduzirTipo(tipo));
     placa.className = 'tipo';
     placa.dataset.tipo = tipo;
     caixa.appendChild(placa);
@@ -52,8 +198,8 @@ function criarBotaoFavorito(pokemon) {
   function pintar() {
     const favorito = estaFavoritado(pokemon.id);
     const texto = favorito
-      ? 'Remover ' + pokemon.nome + ' dos favoritos'
-      : 'Adicionar ' + pokemon.nome + ' aos favoritos';
+      ? t('card.desfavoritar', { nome: pokemon.nome })
+      : t('card.favoritar', { nome: pokemon.nome });
 
     botao.textContent = favorito ? '★' : '☆';
     botao.setAttribute('aria-pressed', String(favorito));
@@ -68,6 +214,7 @@ function criarBotaoFavorito(pokemon) {
     evento.stopPropagation();
     alternarFavorito(pokemon);
     pintar();
+    animarFeedbackFavorito(botao);
   });
 
   pintar();
@@ -81,7 +228,7 @@ function criarBotaoFavorito(pokemon) {
 function atualizarLinksComparacao() {
   const quantidade = lerComparacao().length;
   document.querySelectorAll('.link-comparacao').forEach(function (link) {
-    link.textContent = 'Comparar (' + quantidade + '/6)';
+    link.textContent = t('menu.comparar', { quantidade, maximo: MAX_POKEMONS_COMPARACAO });
   });
 }
 
@@ -92,11 +239,11 @@ function criarBotaoComparacao(pokemon) {
 
   function pintar() {
     const selecionado = estaNaComparacao(pokemon.id);
-    botao.textContent = selecionado ? '✓ Comparando' : 'Comparar';
+    botao.textContent = selecionado ? t('card.comparando') : t('card.comparar');
     botao.setAttribute('aria-pressed', String(selecionado));
     botao.title = selecionado
-      ? 'Remover ' + pokemon.nome + ' da comparação'
-      : 'Adicionar ' + pokemon.nome + ' à comparação';
+      ? t('comparacao.remover-de', { nome: pokemon.nome })
+      : t('comparacao.adicionar-a', { nome: pokemon.nome });
   }
 
   botao.addEventListener('click', function (evento) {
@@ -105,7 +252,7 @@ function criarBotaoComparacao(pokemon) {
 
     const resultado = alternarComparacao(pokemon);
     if (resultado.cheia) {
-      window.alert('A comparação já possui 6 Pokémon. Remova um para adicionar outro.');
+      window.alert(t('comparacao.cheia', { maximo: MAX_POKEMONS_COMPARACAO }));
       return;
     }
 
@@ -151,15 +298,16 @@ function criarCardPokemon(pokemon, opcoes) {
   link.appendChild(titulo);
   card.appendChild(link);
 
-  // Tipo(s) do Pokemon, ja em portugues, cada um na sua plaquinha colorida.
-  card.appendChild(criarPlacasDeTipo(pokemon.tipos));
+  // Tipo(s) do Pokemon, cada um na sua plaquinha colorida. Chegam como chaves
+  // da PokeAPI (fire); o rotulo no idioma atual sai quando a placa e desenhada.
+  card.appendChild(criarPlacasDeTipo(tiposDoPokemon(pokemon)));
 
   if (opcoes.comBotaoFavorito) {
     card.appendChild(criarBotaoFavorito(pokemon));
   }
 
   if (opcoes.comBotaoRemover) {
-    const botao = elemento('button', '✖ Remover dos favoritos');
+    const botao = elemento('button', t('card.remover-favorito'));
     botao.type = 'button';
     botao.addEventListener('click', function () {
       removerFavorito(pokemon.id);
@@ -262,19 +410,24 @@ function ligarLimparBusca() {
   });
 }
 
+// O HTML vem em portugues: traduz e poe o seletor antes de ligar o resto.
+aplicarTraducoes();
+criarSeletorIdioma();
+atualizarLinksComparacao();
 ligarBotaoVoltar();
 ligarLimparBusca();
+iniciarTransicoesDePagina();
 
 /* --------------------------------------------------------------------------
    O BOTAO "VOLTAR AO TOPO".
    Nasce no JS, so aparece depois de rolar a pagina um pouco e leva ao topo.
    -------------------------------------------------------------------------- */
 function criarBotaoVoltarAoTopo() {
-  const botao = elemento('button', '▲ Topo');
+  const botao = elemento('button', t('topo.botao'));
   botao.type = 'button';
   botao.className = 'botao-topo';
-  botao.title = 'Voltar ao topo';
-  botao.setAttribute('aria-label', 'Voltar ao topo');
+  botao.title = t('topo.titulo');
+  botao.setAttribute('aria-label', t('topo.titulo'));
   botao.hidden = true;
 
   botao.addEventListener('click', function () {
@@ -288,3 +441,20 @@ function criarBotaoVoltarAoTopo() {
   document.body.appendChild(botao);
   return botao;
 }
+
+/* --------------------------------------------------------------------------
+   O MENU LATERAL DEPOIS DE VOLTAR PELO HISTORICO.
+   Abrir e fechar o menu e servico do HTML (popover), sem JS. Sobra um caso:
+   quem toca num link do menu e depois volta (Voltar ou Avancar do navegador,
+   ou o botao Pokedex do menu quando ele usa history.back()) recebe a pagina
+   do jeito que ela saiu da tela, com o menu aberto por cima. O navegador
+   avisa dessa volta pelo pageshow com persisted; aqui o menu fecha.
+   -------------------------------------------------------------------------- */
+window.addEventListener('pageshow', function (evento) {
+  const menu = document.getElementById('menu');
+  // So fecha se estiver aberto: o Chrome 114 da erro ao fechar popover ja fechado.
+  // O teste do hidePopover vem antes: navegador sem popover nao entende o seletor.
+  if (evento.persisted && menu && menu.hidePopover && menu.matches(':popover-open')) {
+    menu.hidePopover();
+  }
+});

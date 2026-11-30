@@ -18,7 +18,25 @@ function estadoComparacao(estado, mensagem) {
   mostrar(estadoVazioEl, estado === 'vazio');
   mostrar(tabelaEl, estado === 'pronto');
   mostrar(botaoLimparEl, lerComparacao().length > 0);
+
+  if (estado === 'pronto') animarEntradaComparacao();
+  else tabelaEl.classList.remove('comparacao-animando');
+
   if (mensagem) mensagemErroEl.textContent = mensagem;
+}
+
+function animarEntradaComparacao() {
+  tabelaEl.classList.remove('comparacao-animando');
+  Array.from(tabelaEl.querySelectorAll('thead th')).forEach(function (celula, indice) {
+    celula.style.setProperty('--atraso-comparacao', (indice * 55) + 'ms');
+  });
+  Array.from(tabelaEl.querySelectorAll('tbody tr')).forEach(function (linha, indice) {
+    linha.style.setProperty('--atraso-comparacao', (120 + indice * 75) + 'ms');
+  });
+
+  if (movimentoReduzidoAtivo()) return;
+  void tabelaEl.offsetWidth;
+  tabelaEl.classList.add('comparacao-animando');
 }
 
 function totalAtributos(pokemon) {
@@ -31,7 +49,7 @@ function criarCabecalhoPokemon(pokemon, ehMelhor) {
 
   if (ehMelhor) {
     th.classList.add('comparacao-pokemon-melhor');
-    th.setAttribute('aria-label', `${pokemon.nome} — melhor total de atributos-base`);
+    th.setAttribute('aria-label', t('comparacao.melhor-aria', { nome: pokemon.nome }));
   }
 
   const img = elemento('img');
@@ -50,7 +68,7 @@ function criarCabecalhoPokemon(pokemon, ehMelhor) {
   th.appendChild(nome);
 
   if (ehMelhor) {
-    const destaque = elemento('span', 'MELHOR');
+    const destaque = elemento('span', t('comparacao.melhor'));
     destaque.className = 'comparacao-melhor-badge';
     destaque.setAttribute('aria-hidden', 'true');
     th.appendChild(destaque);
@@ -59,8 +77,8 @@ function criarCabecalhoPokemon(pokemon, ehMelhor) {
   const remover = elemento('button', '×');
   remover.type = 'button';
   remover.className = 'comparacao-remover';
-  remover.setAttribute('aria-label', 'Remover ' + pokemon.nome + ' da comparação');
-  remover.title = 'Remover da comparação';
+  remover.setAttribute('aria-label', t('comparacao.remover-de', { nome: pokemon.nome }));
+  remover.title = t('comparacao.remover');
   remover.addEventListener('click', () => {
     removerComparacao(pokemon.id);
     carregarComparacao();
@@ -82,7 +100,7 @@ function desenharComparacao(pokemons) {
   const totais = pokemons.map(totalAtributos);
   const melhorTotal = Math.max(...totais);
 
-  const titulo = elemento('th', 'Atributo');
+  const titulo = elemento('th', t('atributo.coluna'));
   titulo.scope = 'col';
   cabecalhoEl.appendChild(titulo);
 
@@ -108,10 +126,10 @@ function desenharComparacao(pokemons) {
       }
 
       td.title = melhor === pior
-        ? 'Empate'
+        ? t('comparacao.empate')
         : valor === melhor
-          ? 'Maior valor'
-          : 'Menor valor';
+          ? t('comparacao.maior')
+          : t('comparacao.menor');
       tr.appendChild(td);
     });
 
@@ -120,7 +138,7 @@ function desenharComparacao(pokemons) {
 
   const linhaTotal = elemento('tr');
   linhaTotal.className = 'comparacao-total';
-  linhaTotal.appendChild(elemento('th', 'Total'));
+  linhaTotal.appendChild(elemento('th', t('comparacao.total')));
 
   totais.forEach((total, indice) => {
     const td = elemento('td', String(total));
@@ -128,7 +146,7 @@ function desenharComparacao(pokemons) {
     if (total === melhorTotal) {
       td.classList.add('comparacao-coluna-melhor');
     }
-    td.title = total === melhorTotal ? 'Melhor total de atributos-base' : 'Total de atributos-base';
+    td.title = total === melhorTotal ? t('comparacao.total-melhor') : t('comparacao.total-titulo');
     linhaTotal.appendChild(td);
   });
 
