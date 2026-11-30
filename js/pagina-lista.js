@@ -43,11 +43,28 @@ let ultimaAcao = null;    // O que falhou, pro botao "tentar de novo" (RF007)
 
 /* Liga e desliga os estados da tela. Um de cada vez. */
 function definirEstado(estado, mensagem) {
+  // Durante uma nova busca/paginacao, os resultados anteriores continuam
+  // visiveis por um instante, dessaturados, ate a proxima resposta chegar.
+  const manterResultados = estado === 'carregando' &&
+    listaEl.children.length > 0 && !listaEl.hidden;
+
+  if (manterResultados) {
+    listaEl.classList.add('resultados-buscando');
+    listaEl.setAttribute('aria-busy', 'true');
+  } else {
+    listaEl.classList.remove('resultados-buscando');
+    listaEl.removeAttribute('aria-busy');
+  }
+
   mostrar(carregandoEl, estado === 'carregando');
   mostrar(erroEl,       estado === 'erro');
   mostrar(vazioEl,      estado === 'vazio');
-  mostrar(listaEl,      estado === 'pronto');
+  mostrar(listaEl,      estado === 'pronto' || manterResultados);
   mostrar(paginacaoEl,  estado === 'pronto' && termoAtual === '');
+
+  if (estado === 'pronto' && listaEl.children.length > 0) {
+    animarEntradaLista(listaEl);
+  }
   if (mensagem) mensagemErroEl.textContent = mensagem;
 }
 

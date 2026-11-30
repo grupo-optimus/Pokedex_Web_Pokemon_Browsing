@@ -18,7 +18,25 @@ function estadoComparacao(estado, mensagem) {
   mostrar(estadoVazioEl, estado === 'vazio');
   mostrar(tabelaEl, estado === 'pronto');
   mostrar(botaoLimparEl, lerComparacao().length > 0);
+
+  if (estado === 'pronto') animarEntradaComparacao();
+  else tabelaEl.classList.remove('comparacao-animando');
+
   if (mensagem) mensagemErroEl.textContent = mensagem;
+}
+
+function animarEntradaComparacao() {
+  tabelaEl.classList.remove('comparacao-animando');
+  Array.from(tabelaEl.querySelectorAll('thead th')).forEach(function (celula, indice) {
+    celula.style.setProperty('--atraso-comparacao', (indice * 55) + 'ms');
+  });
+  Array.from(tabelaEl.querySelectorAll('tbody tr')).forEach(function (linha, indice) {
+    linha.style.setProperty('--atraso-comparacao', (120 + indice * 75) + 'ms');
+  });
+
+  if (movimentoReduzidoAtivo()) return;
+  void tabelaEl.offsetWidth;
+  tabelaEl.classList.add('comparacao-animando');
 }
 
 function totalAtributos(pokemon) {

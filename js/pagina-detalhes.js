@@ -115,6 +115,17 @@ function atualizarBotaoFavorito() {
 
 
 // Recebe chaves de tipo (fire): a chave vai no data-tipo, o texto e traduzido.
+function animarEntradaTipos(caixa) {
+  if (!caixa || caixa.children.length === 0) return;
+  caixa.classList.remove('tipos-animando');
+  Array.from(caixa.children).forEach(function (item, indice) {
+    item.style.setProperty('--atraso-tipo', (indice * 55) + 'ms');
+  });
+  if (movimentoReduzidoAtivo()) return;
+  void caixa.offsetWidth;
+  caixa.classList.add('tipos-animando');
+}
+
 function desenharTiposEficacia(caixa, tipos) {
   caixa.replaceChildren();
   tipos.forEach(function (tipo) {
@@ -123,6 +134,7 @@ function desenharTiposEficacia(caixa, tipos) {
     item.dataset.tipo = tipo;
     caixa.appendChild(item);
   });
+  animarEntradaTipos(caixa);
 }
 
 function desenharVantagensEFraquezas(efetividade) {
@@ -271,9 +283,11 @@ async function carregarMovimentos(id) {
   mostrar(movimentosVazioEl, false);
   mostrar(botaoTentarMovimentos, false);
   estadoMovimentosEl.textContent = t('golpe.lista.consultando');
+  estadoMovimentosEl.classList.add('carregando');
 
   try {
     movimentosPokemon = await obterMovimentosPokemon(id);
+    estadoMovimentosEl.classList.remove('carregando');
 
     if (movimentosPokemon.length === 0) {
       estadoMovimentosEl.textContent = t('golpe.lista.nenhum');
@@ -285,6 +299,7 @@ async function carregarMovimentos(id) {
     buscaMovimentosEl.disabled = false;
     filtrarMovimentos();
   } catch (erro) {
+    estadoMovimentosEl.classList.remove('carregando');
     estadoMovimentosEl.textContent = t('golpe.lista.erro');
     mostrar(botaoTentarMovimentos, true);
   }
@@ -390,6 +405,7 @@ function desenharPokemon(pokemon) {
 
   imagemEl.src = desenhoAtual(pokemon);
   imagemEl.alt = pokemon.nome;
+  reproduzirAnimacao(imagemEl, 'sprite-entrada');
   nomeEl.textContent = pokemon.nome;
   numeroEl.textContent = numeroFormatado(pokemon.id);
 
@@ -401,6 +417,7 @@ function desenharPokemon(pokemon) {
     item.dataset.tipo = tipo;
     tiposEl.appendChild(item);
   });
+  animarEntradaTipos(tiposEl);
 
   // Habilidades.
   habilidadesEl.replaceChildren();
@@ -434,11 +451,20 @@ function desenharPokemon(pokemon) {
     barra.value = atributo.valor;
     barra.max = ATRIBUTO_MAXIMO;
     barra.dataset.nivel = nivelDoAtributo(atributo.valor); // Pinta igual barra de HP
+    barra.className = 'barra-animando';
     celulaBarra.appendChild(barra);
     linha.appendChild(celulaBarra);
 
     atributosEl.appendChild(linha);
   });
+
+  // Dois quadros deixam o estado inicial (barra vazia) ser pintado antes do
+  // preenchimento, sem trocar o elemento <progress> acessivel.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    atributosEl.querySelectorAll('progress.barra-animando').forEach(function (barra) {
+      barra.classList.add('preenchida');
+    });
+  }));
 
   const totalAtributos = pokemon.atributos.reduce(function (total, atributo) {
     return total + Number(atributo.valor);
@@ -553,6 +579,27 @@ function estadoEvolucao(estado) {
   if (estado !== 'pronto') mostrar(blocoVariacoesEl, false);
 }
 
+
+function animarEntradaEvolucao() {
+  evolucaoEl.classList.remove('animar-evolucao');
+  listaVariacoesEl.classList.remove('animar-evolucao');
+
+  Array.from(evolucaoEl.children).forEach(function (estagio, indice) {
+    estagio.style.setProperty('--atraso-evolucao', (indice * 135) + 'ms');
+  });
+  Array.from(listaVariacoesEl.children).forEach(function (variacao, indice) {
+    variacao.style.setProperty('--atraso-evolucao', (indice * 55) + 'ms');
+  });
+
+  if (movimentoReduzidoAtivo()) return;
+  void evolucaoEl.offsetWidth;
+  evolucaoEl.classList.add('animar-evolucao');
+  if (listaVariacoesEl.children.length > 0) {
+    void listaVariacoesEl.offsetWidth;
+    listaVariacoesEl.classList.add('animar-evolucao');
+  }
+}
+
 function desenharEvolucao(linha) {
   // Fileira de cima: um estagio atras do outro, na ordem em que evolui.
   evolucaoEl.replaceChildren();
@@ -605,6 +652,7 @@ async function carregarEvolucao(id) {
 
     desenharEvolucao(linha);
     estadoEvolucao('pronto');
+    animarEntradaEvolucao();
   } catch (erro) {
     estadoEvolucao('erro');
   }
@@ -649,6 +697,7 @@ botaoFavorito.addEventListener('click', function () {
   if (!pokemonAtual) return;
   alternarFavorito(pokemonAtual);
   atualizarBotaoFavorito();
+  animarFeedbackFavorito(botaoFavorito);
 });
 
 /* --------------------------------------------------------------------------

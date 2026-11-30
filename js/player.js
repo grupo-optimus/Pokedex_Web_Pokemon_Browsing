@@ -427,6 +427,72 @@
   });
 
   /* ------------------------------------------------------------------------
+     CONTINUAR ENTRE PAGINAS
+     Cada pagina do site e um HTML separado, entao ao navegar o player e
+     recriado. Para a musica nao recomecar, a faixa, o ponto da musica, se
+     estava tocando, o repetir e o painel aberto ficam no sessionStorage
+     (vale so para esta aba) e sao restaurados aqui.
+     ------------------------------------------------------------------------ */
+
+  const CHAVE_ESTADO = 'optimusdex-player-estado';
+
+  function salvarEstado() {
+    if (indiceAtual === -1) return;
+    try {
+      sessionStorage.setItem(CHAVE_ESTADO, JSON.stringify({
+        indice: indiceAtual,
+        tempo: audio.currentTime,
+        tocando: !audio.paused && !audio.ended,
+        repetir: audio.loop,
+        aberto: !painel.hidden
+      }));
+    } catch (erro) { /* sessionStorage bloqueado: segue sem lembrar */ }
+  }
+
+  function restaurarEstado() {
+    let salvo = null;
+    try {
+      salvo = JSON.parse(sessionStorage.getItem(CHAVE_ESTADO));
+    } catch (erro) { /* ignora */ }
+
+    if (!salvo || typeof salvo.indice !== 'number' ||
+        salvo.indice < 0 || salvo.indice >= FAIXAS.length) return;
+
+    audio.preload = 'metadata';
+    escolherFaixa(salvo.indice, false);
+
+    const tempo = Number(salvo.tempo) || 0;
+    if (tempo > 0) {
+      audio.currentTime = tempo;
+      atualizarProgresso();
+    }
+
+    if (salvo.repetir) {
+      audio.loop = true;
+      btnRepetir.setAttribute('aria-pressed', 'true');
+      btnRepetir.classList.add('ligado');
+    }
+
+    if (salvo.aberto) {
+      painel.hidden = false;
+      fab.setAttribute('aria-expanded', 'true');
+      fab.setAttribute('aria-label', 'Recolher o player de música');
+    }
+
+    // O navegador pode barrar o play() automatico numa pagina nova. Se
+    // barrar, o player fica pausado no mesmo ponto, sem mostrar erro.
+    if (salvo.tocando) audio.play().catch(function () {});
+  }
+
+  window.addEventListener('pagehide', salvarEstado);
+  audio.addEventListener('timeupdate', salvarEstado);
+  audio.addEventListener('play', salvarEstado);
+  audio.addEventListener('pause', salvarEstado);
+  btnRepetir.addEventListener('click', salvarEstado);
+  fab.addEventListener('click', salvarEstado);
+  btnRecolher.addEventListener('click', salvarEstado);
+
+  /* ------------------------------------------------------------------------
      INICIO
      ------------------------------------------------------------------------ */
 
@@ -435,4 +501,5 @@
   atualizarVolume();
   atualizarProgresso();
   atualizarEstado();
+  restaurarEstado();
 })();

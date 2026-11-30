@@ -19,6 +19,151 @@ function numeroFormatado(id) {
   return '#' + String(id).padStart(3, '0');
 }
 
+
+/* --------------------------------------------------------------------------
+   MICROANIMACOES COMPARTILHADAS
+   -------------------------------------------------------------------------- */
+function movimentoReduzidoAtivo() {
+  return Boolean(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+/* Reinicia uma animacao mesmo quando a mesma classe ja estava aplicada. */
+function reproduzirAnimacao(alvo, classe) {
+  if (!alvo || movimentoReduzidoAtivo()) return;
+  alvo.classList.remove(classe);
+  if (typeof alvo.getAnimations === 'function') {
+    alvo.getAnimations().forEach(animacao => animacao.cancel());
+  }
+  void alvo.offsetWidth;
+  alvo.classList.add(classe);
+}
+
+/* Entrada escalonada dos cards da Pokédex e da pagina de favoritos. */
+function animarEntradaLista(lista) {
+  if (!lista) return;
+
+  lista.classList.remove('animar-cards');
+  Array.from(lista.children).forEach(function (item, indice) {
+    item.style.setProperty('--atraso-card', Math.min(indice * 32, 640) + 'ms');
+  });
+
+  if (movimentoReduzidoAtivo()) {
+    Array.from(lista.children).forEach(item => item.style.removeProperty('--atraso-card'));
+    return;
+  }
+
+  void lista.offsetWidth;
+  lista.classList.add('animar-cards');
+}
+
+/* Feedback ao favoritar, com pequenos brilhos em pixels ao adicionar. */
+function animarFeedbackFavorito(botao) {
+  if (!botao || movimentoReduzidoAtivo()) return;
+  reproduzirAnimacao(botao, 'favorito-pulsar');
+  if (botao.getAttribute('aria-pressed') !== 'true') return;
+
+  const direcoes = [
+    ['-10px', '-12px'], ['10px', '-12px'],
+    ['-12px', '9px'], ['12px', '9px']
+  ];
+
+  direcoes.forEach(function (direcao, indice) {
+    const brilho = elemento('span');
+    brilho.className = 'brilho-favorito';
+    brilho.setAttribute('aria-hidden', 'true');
+    brilho.style.setProperty('--brilho-x', direcao[0]);
+    brilho.style.setProperty('--brilho-y', direcao[1]);
+    brilho.style.setProperty('--brilho-atraso', (indice * 25) + 'ms');
+    brilho.addEventListener('animationend', () => brilho.remove(), { once: true });
+    botao.appendChild(brilho);
+  });
+}
+
+/* --------------------------------------------------------------------------
+   TRANSICAO RETRO ENTRE PAGINAS
+   O mosaico so intercepta links internos comuns. Ancora, download, nova aba,
+   links externos e navegacao modificada pelo usuario continuam normais.
+   -------------------------------------------------------------------------- */
+const CHAVE_TRANSICAO_PIXEL = 'optimusdex:transicao-pixel';
+
+function criarTransicaoPixel(modo) {
+  if (movimentoReduzidoAtivo()) return null;
+
+  const camada = elemento('div');
+  camada.className = 'transicao-pixel transicao-pixel-' + modo;
+  camada.setAttribute('aria-hidden', 'true');
+
+  const colunas = 12;
+  const linhas = 8;
+  for (let linha = 0; linha < linhas; linha++) {
+    for (let coluna = 0; coluna < colunas; coluna++) {
+      const bloco = elemento('span');
+      bloco.className = 'transicao-pixel-bloco';
+      bloco.style.setProperty('--pixel-atraso', ((linha + coluna) * 13) + 'ms');
+      camada.appendChild(bloco);
+    }
+  }
+
+  document.body.appendChild(camada);
+  return camada;
+}
+
+function iniciarTransicoesDePagina() {
+  if (!document.body || !document.body.classList) return;
+  document.body.classList.add('page-enter');
+
+  let veioDeOutraPagina = false;
+  try {
+    veioDeOutraPagina = window.sessionStorage.getItem(CHAVE_TRANSICAO_PIXEL) === '1';
+    window.sessionStorage.removeItem(CHAVE_TRANSICAO_PIXEL);
+  } catch (erro) {
+    // Armazenamento indisponivel: a navegacao segue sem o mosaico.
+  }
+
+  if (veioDeOutraPagina) {
+    const camada = criarTransicaoPixel('entrada');
+    if (camada) window.setTimeout(() => camada.remove(), 700);
+  }
+
+  document.addEventListener('click', function (evento) {
+    if (evento.defaultPrevented || evento.button !== 0 ||
+        evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+
+    const origem = evento.target;
+    const link = origem && typeof origem.closest === 'function'
+      ? origem.closest('a[href]')
+      : null;
+    if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+
+    let destino;
+    try {
+      destino = new URL(link.href, window.location.href);
+    } catch (erro) {
+      return;
+    }
+
+    if (destino.origin !== window.location.origin) return;
+    if (destino.href === window.location.href) return;
+    if (destino.pathname === window.location.pathname &&
+        destino.search === window.location.search && destino.hash) return;
+
+    evento.preventDefault();
+    try {
+      window.sessionStorage.setItem(CHAVE_TRANSICAO_PIXEL, '1');
+    } catch (erro) {
+      // Sem sessionStorage, a navegacao ainda funciona.
+    }
+
+    const camada = criarTransicaoPixel('saida');
+    if (!camada) {
+      window.location.assign(destino.href);
+      return;
+    }
+    window.setTimeout(() => window.location.assign(destino.href), 520);
+  });
+}
+
 /* --------------------------------------------------------------------------
    As plaquinhas de tipo (Fogo, Água, ...).
    Recebe as chaves da API (fire, water). A chave vai no data-tipo: e por ela
@@ -69,6 +214,7 @@ function criarBotaoFavorito(pokemon) {
     evento.stopPropagation();
     alternarFavorito(pokemon);
     pintar();
+    animarFeedbackFavorito(botao);
   });
 
   pintar();
@@ -270,6 +416,7 @@ criarSeletorIdioma();
 atualizarLinksComparacao();
 ligarBotaoVoltar();
 ligarLimparBusca();
+iniciarTransicoesDePagina();
 
 /* --------------------------------------------------------------------------
    O BOTAO "VOLTAR AO TOPO".

@@ -4357,3 +4357,317 @@ body:has(.player-musica) .site-footer {
 
   .pm-fab-eq i { height: 8px; }
 }
+
+
+
+/* ========================================================================== 
+   ANIMACOES INTEGRADAS — BASE ATUAL OPTIMUSDEX
+   Portadas para a estrutura atual (idiomas, player e elementos progress).
+   ========================================================================== */
+
+/* Resposta curta dos controles, sem interferir nos botoes do player de musica. */
+button:not(:disabled):not(.btn-limpar-busca):not([class^="pm-"]):not([class*=" pm-"]) {
+  transition:
+    transform .12s steps(3, end),
+    background-color .12s steps(3, end),
+    border-color .12s steps(3, end),
+    color .12s steps(3, end);
+}
+
+button:not(:disabled):not(.btn-limpar-busca):not([class^="pm-"]):not([class*=" pm-"]):hover {
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):not(.btn-limpar-busca):not([class^="pm-"]):not([class*=" pm-"]):active {
+  transform: translateY(2px) scale(.985);
+}
+
+/* Entrada discreta dos blocos principais a cada carregamento de pagina. */
+body.page-enter > header,
+body.page-enter > section,
+body.page-enter > main,
+body.page-enter > footer {
+  animation: optimus-pagina-entrar .42s steps(5, end) both;
+}
+
+body.page-enter > header { animation-delay: 0ms; }
+body.page-enter > section { animation-delay: 45ms; }
+body.page-enter > main { animation-delay: 90ms; }
+body.page-enter > footer { animation-delay: 145ms; }
+
+@keyframes optimus-pagina-entrar {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards aparecem em sequencia, com atrasos calculados no JavaScript. */
+#lista-pokemons.animar-cards > li,
+#lista-favoritos.animar-cards > li {
+  opacity: 0;
+  animation: optimus-card-entrar .34s steps(4, end)
+    var(--atraso-card, 0ms) both;
+}
+
+@keyframes optimus-card-entrar {
+  from { opacity: 0; transform: translateY(11px) scale(.975); }
+  78% { opacity: 1; transform: translateY(-1px) scale(1.005); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Busca: os resultados anteriores perdem destaque ate a nova lista entrar. */
+#lista-pokemons,
+#lista-favoritos {
+  transition: opacity .16s steps(4, end), transform .16s steps(4, end), filter .16s steps(4, end);
+}
+
+#lista-pokemons.resultados-buscando,
+#lista-favoritos.resultados-buscando {
+  opacity: .28;
+  transform: translateY(5px);
+  filter: grayscale(.45);
+}
+
+/* Favoritos: pulso pixelado e quatro particulas ao adicionar. */
+#btn-favorito {
+  position: relative;
+  overflow: visible;
+}
+
+/* A estrela do card fica fixa no canto superior direito (position: absolute
+   vem da regra principal). Aqui so deixa os brilhos escaparem do botao. */
+.estrela-favorito {
+  overflow: visible;
+}
+
+.favorito-pulsar {
+  animation: optimus-favorito-pulsar .34s steps(4, end);
+}
+
+@keyframes optimus-favorito-pulsar {
+  0% { transform: scale(1); }
+  36% { transform: scale(1.22) rotate(-7deg); }
+  68% { transform: scale(.92) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.brilho-favorito {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  background: var(--favorito);
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+  animation: optimus-brilho-favorito .42s steps(4, end) var(--brilho-atraso, 0ms) both;
+}
+
+@keyframes optimus-brilho-favorito {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  35% { opacity: 1; }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--brilho-x)), calc(-50% + var(--brilho-y))) scale(.65);
+  }
+}
+
+/* Atributos: <progress> continua nativo e acessivel; somente o preenchimento anima. */
+progress.barra-animando::-webkit-progress-value {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .82s steps(18, end);
+}
+
+progress.barra-animando.preenchida::-webkit-progress-value {
+  transform: scaleX(1);
+}
+
+progress.barra-animando::-moz-progress-bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .82s steps(18, end);
+}
+
+progress.barra-animando.preenchida::-moz-progress-bar {
+  transform: scaleX(1);
+}
+
+/* Evolucao: estagios e variacoes surgem um apos o outro. */
+#linha-evolucao.animar-evolucao > .estagio,
+#lista-variacoes.animar-evolucao > li {
+  opacity: 0;
+  animation: optimus-evolucao-entrar .38s steps(4, end)
+    var(--atraso-evolucao, 0ms) both;
+}
+
+@keyframes optimus-evolucao-entrar {
+  from { opacity: 0; transform: translateX(12px) translateY(3px); }
+  75% { opacity: 1; transform: translateX(-1px) translateY(0); }
+  to { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+/* Tipos e relacoes de efetividade sao revelados em ordem. */
+.tipos-animando > li {
+  opacity: 0;
+  animation: optimus-tipo-entrar .26s steps(3, end)
+    var(--atraso-tipo, 0ms) both;
+}
+
+@keyframes optimus-tipo-entrar {
+  from { opacity: 0; transform: translateY(5px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Comparacao: primeiro cabecalho, depois linhas e total. */
+.tabela-comparacao.comparacao-animando thead th {
+  opacity: 0;
+  animation: optimus-comparacao-entrar .32s steps(4, end)
+    var(--atraso-comparacao, 0ms) both;
+}
+
+.tabela-comparacao.comparacao-animando tbody tr {
+  opacity: 0;
+  animation: optimus-comparacao-entrar .32s steps(4, end)
+    var(--atraso-comparacao, 120ms) both;
+}
+
+@keyframes optimus-comparacao-entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Sprite principal: pequena apresentacao ao abrir a ficha. */
+#poke-imagem.sprite-entrada {
+  animation: optimus-sprite-entrar .48s steps(6, end) both;
+}
+
+@keyframes optimus-sprite-entrar {
+  0% { opacity: 0; transform: translateY(13px) scale(.82); filter: brightness(1.7); }
+  62% { opacity: 1; transform: translateY(-2px) scale(1.035); filter: brightness(1.12); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: none; }
+}
+
+/* Pequenos indicadores para requisicoes independentes da ficha. */
+#historia-carregando,
+#evolucao-carregando,
+#movimentos-estado.carregando,
+#movimento-modal-carregando,
+#estado-carregando-comparacao {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+#historia-carregando[hidden],
+#evolucao-carregando[hidden],
+#movimentos-estado[hidden],
+#movimento-modal-carregando[hidden],
+#estado-carregando-comparacao[hidden] {
+  display: none !important;
+}
+
+#historia-carregando::before,
+#evolucao-carregando::before,
+#movimentos-estado.carregando::before,
+#movimento-modal-carregando::before,
+#estado-carregando-comparacao::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url('../img/pokeicon.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  animation: optimus-indicador .72s steps(4, end) infinite;
+}
+
+@keyframes optimus-indicador {
+  0% { transform: rotate(0) scale(.92); }
+  25% { transform: rotate(90deg) scale(1); }
+  50% { transform: rotate(180deg) scale(.92); }
+  75% { transform: rotate(270deg) scale(1); }
+  100% { transform: rotate(360deg) scale(.92); }
+}
+
+/* Mosaico pixelado que fecha e revela as paginas internas. */
+.transicao-pixel {
+  position: fixed;
+  z-index: 2500;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.transicao-pixel-bloco {
+  min-width: 0;
+  min-height: 0;
+  background: var(--tela);
+  border: 1px solid rgba(216, 68, 44, .18);
+}
+
+.transicao-pixel-saida .transicao-pixel-bloco {
+  opacity: 0;
+  animation: optimus-pixel-fechar .14s steps(1, end) var(--pixel-atraso, 0ms) forwards;
+}
+
+.transicao-pixel-entrada .transicao-pixel-bloco {
+  opacity: 1;
+  animation: optimus-pixel-abrir .14s steps(1, end) var(--pixel-atraso, 0ms) forwards;
+}
+
+@keyframes optimus-pixel-fechar {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes optimus-pixel-abrir {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .transicao-pixel {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.page-enter > header,
+  body.page-enter > section,
+  body.page-enter > main,
+  body.page-enter > footer,
+  #lista-pokemons.animar-cards > li,
+  #lista-favoritos.animar-cards > li,
+  .favorito-pulsar,
+  .brilho-favorito,
+  #linha-evolucao.animar-evolucao > .estagio,
+  #lista-variacoes.animar-evolucao > li,
+  .tipos-animando > li,
+  .tabela-comparacao.comparacao-animando thead th,
+  .tabela-comparacao.comparacao-animando tbody tr,
+  #poke-imagem.sprite-entrada,
+  #historia-carregando::before,
+  #evolucao-carregando::before,
+  #movimentos-estado.carregando::before,
+  #movimento-modal-carregando::before,
+  #estado-carregando-comparacao::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  progress.barra-animando::-webkit-progress-value,
+  progress.barra-animando::-moz-progress-bar,
+  #lista-pokemons,
+  #lista-favoritos {
+    transition: none !important;
+  }
+
+  .transicao-pixel {
+    display: none !important;
+  }
+}
