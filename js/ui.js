@@ -149,6 +149,9 @@ function iniciarTransicoesDePagina() {
         destino.search === window.location.search && destino.hash) return;
 
     evento.preventDefault();
+    // Clique duplo: a segunda navegacao ficaria agendada na pagina guardada e
+    // dispararia de novo quando a pessoa voltasse.
+    if (document.querySelector('.transicao-pixel-saida')) return;
     try {
       window.sessionStorage.setItem(CHAVE_TRANSICAO_PIXEL, '1');
     } catch (erro) {
@@ -451,6 +454,11 @@ function criarBotaoVoltarAoTopo() {
    avisa dessa volta pelo pageshow com persisted; aqui o menu fecha.
    -------------------------------------------------------------------------- */
 window.addEventListener('pageshow', function (evento) {
+  // O mosaico de saida volta junto com a pagina guardada e cobriria a tela toda.
+  if (evento.persisted) {
+    document.querySelectorAll('.transicao-pixel').forEach(camada => camada.remove());
+  }
+
   const menu = document.getElementById('menu');
   // So fecha se estiver aberto: o Chrome 114 da erro ao fechar popover ja fechado.
   // O teste do hidePopover vem antes: navegador sem popover nao entende o seletor.
